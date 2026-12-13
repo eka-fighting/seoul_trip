@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Seoul Trip Planner ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #fdf6f9 0%, #f5f2fc 48%, #eef6fc 100%);
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --border: rgba(235, 218, 240, 0.85);
+      --pink: #e58fb1;
+      --lavender: #9f8ee0;
+      --gold: #c9a66b;
+      --grad-btn: linear-gradient(135deg, #e89bb8 0%, #a896e6 100%);
+      --text-main: #483d54;
+      --text-sub: #867a94;
+      --shadow: 0 8px 24px rgba(173, 146, 204, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: var(--text-main);
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      padding: 20px 14px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 背景の繊細なきらめき装飾 */
+    body::before, body::after {
+      content: "✦";
+      position: fixed;
+      color: rgba(212, 180, 232, 0.45);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before { top: 6%; right: 8%; font-size: 26px; }
+    body::after { bottom: 10%; left: 6%; font-size: 20px; }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ヘッダー */
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 18px 16px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #c97398, #8c78d6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.04em;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      background: rgba(255,255,255,0.7);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #7ad3b0;
+      box-shadow: 0 0 6px #7ad3b0;
+    }
+
+    /* メインタブ */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 11px 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 3px 10px rgba(173, 146, 204, 0.06);
+    }
+    .tab-btn.active {
+      background: var(--grad-btn);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(212, 138, 179, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* 日程サブフィルター */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+    .sub-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .sub-btn.active {
+      background: #fff;
+      color: #9677d4;
+      border-color: #c8b6f2;
+      box-shadow: 0 2px 8px rgba(168, 150, 230, 0.22);
+    }
+
+    /* 入力カード */
+    .card-box {
+      background: var(--glass-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e6d9ef;
+      border-radius: 12px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #c69ee6;
+      box-shadow: 0 0 0 3px rgba(214, 178, 240, 0.25);
+    }
+    input[type="text"], textarea { flex: 1; min-width: 0; }
+    input[type="time"] { width: 112px; }
+
+    .primary-btn {
+      background: var(--grad-btn);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(220, 146, 187, 0.35);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .primary-btn:active { transform: scale(0.98); }
+
+    /* リストカード */
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      box-shadow: 0 4px 14px rgba(173, 146, 204, 0.08);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .item-card:hover {
+      box-shadow: 0 6px 18px rgba(173, 146, 204, 0.16);
+    }
+    .item-card.is-done {
+      opacity: 0.62;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    /* カスタムチェックボックス */
+    .check-wrap {
+      padding-top: 2px;
+    }
+    input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 1.8px solid #d5b4e8;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+      margin: 0;
+    }
+    input[type="checkbox"]:checked {
+      background: var(--grad-btn);
+      border-color: transparent;
+    }
+    input[type="checkbox"]:checked::after {
+      content: "✓";
+      position: absolute;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -52%);
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fce7f1, #ede7fb);
+      color: #8b68c7;
+      border: 1px solid rgba(212, 184, 240, 0.6);
+    }
+    .time-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: #fdf8ef;
+      border: 1px solid #efe0c4;
+      padding: 1px 8px;
+      border-radius: 8px;
+    }
+    .item-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .is-done .item-title {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+    .item-memo {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .item-memo a {
+      color: #9373d4;
+      text-decoration: underline;
+    }
+
+    /* マップ＆操作ボタン */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(224, 206, 236, 0.7);
+    }
+    .map-links, .edit-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s;
+    }
+    .chip-btn:hover { opacity: 0.82; }
+    .chip-naver {
+      background: #eaf9f0;
+      color: #169c52;
+      border-color: #bfead1;
+    }
+    .chip-google {
+      background: #eef4ff;
+      color: #4a78d0;
+      border-color: #cadbff;
+    }
+    .chip-edit {
+      background: #f8f4fc;
+      color: #7d67a8;
+      border-color: #e3d7f5;
+    }
+    .chip-del {
+      background: #fff2f5;
+      color: #d66886;
+      border-color: #f7d4de;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      background: rgba(255,255,255,0.5);
+      border-radius: 18px;
+      border: 1px dashed var(--border);
+    }
+
+    /* 編集モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(72, 61, 84, 0.35);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(112, 87, 145, 0.25);
+    }
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #7d65b8;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .cancel-btn {
+      background: #f3eff7;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="subtitle">✦ Our Seoul Trip Itinerary ✦</div>
+      <h1>韓国旅行 共有しおり</h1>
+      <div class="sync-badge">
+        <span class="dot"></span>
+        <span id="sync-text">リアルタイム同期中</span>
+      </div>
+    </header>
+
+    <!-- 3タブ切り替え（後から項目を増やしやすい設計） -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="schedule">🗓 旅程表</button>
+      <button class="tab-btn" data-tab="wishlist">✨ 行きたいリスト</button>
+      <button class="tab-btn" data-tab="todo">🧳 出発前ToDo</button>
+    </nav>
+
+    <!-- 旅程表用の日程フィルター -->
+    <div id="day-filter-bar" class="sub-tabs">
+      <button class="sub-btn active" data-day="ALL">すべて</button>
+      <button class="sub-btn" data-day="1日目">1日目</button>
+      <button class="sub-btn" data-day="2日目">2日目</button>
+      <button class="sub-btn" data-day="3日目">3日目</button>
+      <button class="sub-btn" data-day="4日目">4日目</button>
+    </div>
+
+    <!-- 追加フォーム -->
+    <section class="card-box">
+      <form id="add-form" class="form-grid">
+        <div class="row" id="schedule-fields">
+          <select id="in-day">
+            <option value="1日目">1日目</option>
+            <option value="2日目">2日目</option>
+            <option value="3日目">3日目</option>
+            <option value="4日目">4日目</option>
+          </select>
+          <input type="time" id="in-time" title="時間（任意）">
+          <select id="in-cat">
+            <option value="カフェ・グルメ">🍰 カフェ・グルメ</option>
+            <option value="ショッピング">🛍 ショッピング</option>
+            <option value="推し活・観光">✨ 推し活・観光</option>
+            <option value="移動・ホテル">✈️ 移動・ホテル</option>
+          </select>
+        </div>
+
+        <div class="row" id="wishlist-fields" style="display:none;">
+          <select id="in-wish-cat">
+            <option value="カフェ・グルメ">🍰 カフェ・グルメ</option>
+            <option value="ショッピング">🛍 ショッピング</option>
+            <option value="美容・サロン">💄 美容・サロン</option>
+            <option value="推し活・スポット">✨ 推し活・スポット</option>
+          </select>
+          <input type="text" id="in-area" placeholder="エリア（例：聖水 / 漢南洞）">
+        </div>
+
+        <div class="row" id="todo-fields" style="display:none;">
+          <select id="in-assignee">
+            <option value="ふたり共通">👯‍♀️ ふたり共通</option>
+            <option value="自分">🌸 自分</option>
+            <option value="友達">🌷 友達</option>
+          </select>
+          <input type="text" id="in-deadline" placeholder="期限目安（例：1週間前 / 前日）">
+        </div>
+
+        <div class="row">
+          <input type="text" id="in-title" placeholder="場所・お店の名前（韓国語でもOK）" required>
+        </div>
+        <div class="row">
+          <input type="text" id="in-memo" placeholder="メモ・営業時間・地図URLなど（任意）">
+          <button type="submit" class="primary-btn">＋ 追加</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 一覧表示 -->
+    <ul id="item-list" class="item-list"></ul>
+  </div>
+
+  <!-- 編集モーダル -->
+  <div id="edit-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2>✦ 内容を編集</h2>
+      <form id="edit-form" class="form-grid">
+        <div class="row" id="edit-type-row">
+          <select id="edit-type">
+            <option value="schedule">🗓 旅程表へ移動</option>
+            <option value="wishlist">✨ 行きたいリストへ移動</option>
+            <option value="todo">🧳 出発前ToDoへ移動</option>
+          </select>
+        </div>
+        <div class="row" id="edit-schedule-row">
+          <select id="edit-day">
+            <option value="1日目">1日目</option>
+            <option value="2日目">2日目</option>
+            <option value="3日目">3日目</option>
+            <option value="4日目">4日目</option>
+          </select>
+          <input type="time" id="edit-time">
+          <input type="text" id="edit-sub" placeholder="カテゴリ / エリア / 担当">
+        </div>
+        <input type="text" id="edit-title" required placeholder="タイトル・場所名">
+        <textarea id="edit-memo" rows="3" placeholder="メモ・URLなど"></textarea>
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" id="close-modal">キャンセル</button>
+          <button type="submit" class="primary-btn">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc,
+      doc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // ▼ Firebase Console の設定値に書き換えてください
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const COL_NAME = "korea_trip_2027_v1";
+    const itemsCol = collection(db, COL_NAME);
+
+    let allItems = [];
+    let currentTab = "schedule";
+    let currentDayFilter = "ALL";
+    let editingId = null;
+
+    const listEl = document.getElementById("item-list");
+    const addForm = document.getElementById("add-form");
+    const titleInput = document.getElementById("in-title");
+    const memoInput = document.getElementById("in-memo");
+
+    // タブ切り替え制御
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        updateFormUI();
+        render();
+      });
+    });
+
+    // 日程フィルター切り替え
+    document.querySelectorAll(".sub-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentDayFilter = btn.dataset.day;
+        render();
+      });
+    });
+
+    function updateFormUI() {
+      document.getElementById("day-filter-bar").style.display = currentTab === "schedule" ? "flex" : "none";
+      document.getElementById("schedule-fields").style.display = currentTab === "schedule" ? "flex" : "none";
+      document.getElementById("wishlist-fields").style.display = currentTab === "wishlist" ? "flex" : "none";
+      document.getElementById("todo-fields").style.display = currentTab === "todo" ? "flex" : "none";
+
+      if (currentTab === "schedule") {
+        titleInput.placeholder = "場所・お店の名前（例：성수 카페 / 仁川空港）";
+      } else if (currentTab === "wishlist") {
+        titleInput.placeholder = "行きたいお店・やりたいこと（例：オリーブヤング旗艦店）";
+      } else {
+        titleInput.placeholder = "やること（例：eSIM購入 / K-ETA・Q-CODE確認）";
+      }
+    }
+
+    // 新規追加
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const memo = memoInput.value.trim();
+      if (!title) return;
+
+      let payload = {
+        type: currentTab,
+        title,
+        memo,
+        done: false,
+        createdAt: serverTimestamp()
+      };
+
+      if (currentTab === "schedule") {
+        payload.day = document.getElementById("in-day").value;
+        payload.time = document.getElementById("in-time").value;
+        payload.sub = document.getElementById("in-cat").value;
+      } else if (currentTab === "wishlist") {
+        payload.day = "1日目";
+        payload.time = "";
+        const cat = document.getElementById("in-wish-cat").value;
+        const area = document.getElementById("in-area").value.trim();
+        payload.sub = area ? `${cat} ・ ${area}` : cat;
+      } else {
+        payload.day = "1日目";
+        payload.time = "";
+        const who = document.getElementById("in-assignee").value;
+        const dl = document.getElementById("in-deadline").value.trim();
+        payload.sub = dl ? `${who}（期限: ${dl}）` : who;
+      }
+
+      await addDoc(itemsCol, payload);
+      titleInput.value = "";
+      memoInput.value = "";
+      if (document.getElementById("in-area")) document.getElementById("in-area").value = "";
+      if (document.getElementById("in-deadline")) document.getElementById("in-deadline").value = "";
+    });
+
+    // リアルタイム監視
+    const q = query(itemsCol, orderBy("createdAt", "asc"));
+    onSnapshot(q, (snapshot) => {
+      allItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      render();
+    });
+
+    // URL自動リンク化（安全なDOM生成）
+    function appendTextWithLinks(container, text) {
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      const parts = text.split(urlRegex);
+      parts.forEach(part => {
+        if (part.match(urlRegex)) {
+          const a = document.createElement("a");
+          a.href = part;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = part;
+          container.appendChild(a);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    // 描画処理
+    function render() {
+      listEl.innerHTML = "";
+      let filtered = allItems.filter(item => item.type === currentTab);
+
+      if (currentTab === "schedule") {
+        if (currentDayFilter !== "ALL") {
+          filtered = filtered.filter(item => item.day === currentDayFilter);
+        }
+        // 日程順 → 時間順で自動ソート
+        filtered.sort((a, b) => {
+          const dayCompare = (a.day || "").localeCompare(b.day || "", "ja");
+          if (dayCompare !== 0) return dayCompare;
+          const tA = a.time || "99:99";
+          const tB = b.time || "99:99";
+          return tA.localeCompare(tB);
+        });
+      }
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "まだ登録がありません ✦ 上のフォームから追加してね";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "item-card" + (item.done ? " is-done" : "");
+
+        // チェックボックス
+        const checkWrap = document.createElement("div");
+        checkWrap.className = "check-wrap";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!item.done;
+        cb.addEventListener("change", () => {
+          updateDoc(doc(db, COL_NAME, item.id), { done: cb.checked });
+        });
+        checkWrap.appendChild(cb);
+
+        // 本文エリア
+        const body = document.createElement("div");
+        body.className = "item-body";
+
+        const top = document.createElement("div");
+        top.className = "item-top";
+
+        if (item.type === "schedule" && item.day) {
+          const dayBadge = document.createElement("span");
+          dayBadge.className = "badge";
+          dayBadge.textContent = item.day;
+          top.appendChild(dayBadge);
+        }
+        if (item.type === "schedule" && item.time) {
+          const timeTag = document.createElement("span");
+          timeTag.className = "time-tag";
+          timeTag.textContent = item.time;
+          top.appendChild(timeTag);
+        }
+        if (item.sub) {
+          const subBadge = document.createElement("span");
+          subBadge.className = "badge";
+          subBadge.textContent = item.sub;
+          top.appendChild(subBadge);
+        }
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "item-title";
+        titleEl.textContent = item.title;
+
+        body.append(top, titleEl);
+
+        if (item.memo) {
+          const memoEl = document.createElement("div");
+          memoEl.className = "item-memo";
+          appendTextWithLinks(memoEl, item.memo);
+          body.appendChild(memoEl);
+        }
+
+        // アクションバー（マップ連携 & 編集・削除）
+        const actionBar = document.createElement("div");
+        actionBar.className = "action-bar";
+
+        const mapLinks = document.createElement("div");
+        mapLinks.className = "map-links";
+
+        if (item.type !== "todo") {
+          const qText = encodeURIComponent(item.title);
+          const naverA = document.createElement("a");
+          naverA.className = "chip-btn chip-naver";
+          naverA.href = `https://map.naver.com/p/search/${qText}`;
+          naverA.target = "_blank";
+          naverA.rel = "noopener noreferrer";
+          naverA.textContent = "N NAVERマップ";
+
+          const googleA = document.createElement("a");
+          googleA.className = "chip-btn chip-google";
+          googleA.href = `https://www.google.com/maps/search/?api=1&query=${qText}`;
+          googleA.target = "_blank";
+          googleA.rel = "noopener noreferrer";
+          googleA.textContent = "G Googleマップ";
+
+          mapLinks.append(naverA, googleA);
+        }
+
+        const editLinks = document.createElement("div");
+        editLinks.className = "edit-links";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "chip-btn chip-edit";
+        editBtn.textContent = "✎ 編集";
+        editBtn.addEventListener("click", () => openEditModal(item));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "chip-btn chip-del";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => {
+          if (confirm(`「${item.title}」を削除しますか？`)) {
+            deleteDoc(doc(db, COL_NAME, item.id));
+          }
+        });
+
+        editLinks.append(editBtn, delBtn);
+        actionBar.append(mapLinks, editLinks);
+        body.appendChild(actionBar);
+
+        li.append(checkWrap, body);
+        listEl.appendChild(li);
+      });
+    }
+
+    // 編集モーダル制御
+    const modal = document.getElementById("edit-modal");
+    function openEditModal(item) {
+      editingId = item.id;
+      document.getElementById("edit-type").value = item.type || "schedule";
+      document.getElementById("edit-day").value = item.day || "1日目";
+      document.getElementById("edit-time").value = item.time || "";
+      document.getElementById("edit-sub").value = item.sub || "";
+      document.getElementById("edit-title").value = item.title || "";
+      document.getElementById("edit-memo").value = item.memo || "";
+      modal.classList.add("open");
+    }
+
+    document.getElementById("close-modal").addEventListener("click", () => {
+      modal.classList.remove("open");
+      editingId = null;
+    });
+
+    document.getElementById("edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingId) return;
+      await updateDoc(doc(db, COL_NAME, editingId), {
+        type: document.getElementById("edit-type").value,
+        day: document.getElementById("edit-day").value,
+        time: document.getElementById("edit-time").value,
+        sub: document.getElementById("edit-sub").value.trim(),
+        title: document.getElementById("edit-title").value.trim(),
+        memo: document.getElementById("edit-memo").value.trim()
+      });
+      modal.classList.remove("open");
+      editingId = null;
+    });
+  </script>
+</body>
+</html>
