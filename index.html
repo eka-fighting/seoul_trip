@@ -40,47 +40,96 @@
       margin: 0 auto;
     }
 
+    /* ログイン画面 */
+    .lock-screen {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 30px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .lock-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.35rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .lock-desc {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+      line-height: 1.65;
+    }
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--surface);
+      color: var(--charcoal);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .google-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold-light);
+    }
+    .lock-error {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: #b91c1c;
+      line-height: 1.5;
+      display: none;
+    }
+
     /* ヘッダー */
     header {
       background: var(--surface);
       border: 1px solid var(--border);
       border-top: 3px solid var(--gold);
       border-radius: 6px;
-      padding: 18px 16px;
+      padding: 16px;
       text-align: center;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
+      position: relative;
     }
     .subtitle {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
-      font-size: 0.95rem;
+      font-weight: 600;
+      font-size: 1.35rem;
       letter-spacing: 0.18em;
       color: var(--gold);
-      margin-bottom: 3px;
-    }
-    h1 {
       margin: 0;
-      font-size: 1.32rem;
-      font-weight: 700;
-      color: var(--charcoal);
-      letter-spacing: 0.08em;
     }
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      font-size: 0.72rem;
+    .logout-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.68rem;
       color: var(--text-sub);
-      background: var(--surface-sub);
-      padding: 3px 10px;
-      border-radius: 3px;
+      background: transparent;
       border: 1px solid var(--border);
-    }
-    .dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--gold);
+      border-radius: 3px;
+      padding: 3px 7px;
+      cursor: pointer;
     }
 
     /* メイン4タブ */
@@ -109,7 +158,7 @@
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
     }
 
-    /* ホテル情報ボックス（旅程表タブ用） */
+    /* ホテル情報ボックス */
     .hotel-card {
       background: var(--surface);
       border: 1px solid var(--border-gold);
@@ -158,7 +207,7 @@
     }
     .hotel-edit-form.open { display: flex; }
 
-    /* サブフィルター（日程 / ToDoステータス） */
+    /* サブフィルター */
     .sub-tabs {
       display: flex;
       gap: 6px;
@@ -290,9 +339,7 @@
     }
     .primary-btn:hover { opacity: 0.92; }
 
-    /* =========================
-       旅程表：タイムテーブル形式
-       ========================= */
+    /* タイムテーブル */
     .schedule-timeline {
       display: flex;
       flex-direction: column;
@@ -357,9 +404,7 @@
       background: var(--border-gold);
       margin-top: 2px;
     }
-    .tl-row:last-child .tl-stem {
-      background: transparent;
-    }
+    .tl-row:last-child .tl-stem { background: transparent; }
     .tl-card {
       flex: 1;
       min-width: 0;
@@ -371,9 +416,7 @@
       box-shadow: var(--shadow);
     }
 
-    /* =========================
-       通常リスト（行きたい / ToDo / 精算）
-       ========================= */
+    /* 通常リスト */
     .item-list {
       list-style: none;
       padding: 0;
@@ -396,7 +439,6 @@
       opacity: 0.58;
       background: var(--surface-sub);
     }
-
     .check-wrap { padding-top: 2px; }
     input[type="checkbox"] {
       appearance: none;
@@ -482,7 +524,6 @@
       text-decoration: underline;
     }
 
-    /* カード下部ボタン */
     .action-bar {
       display: flex;
       flex-wrap: wrap;
@@ -575,9 +616,25 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- Googleログイン画面 -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-title">✧ SEOUL TRIP ITINERARY ✧</div>
+    <p class="lock-desc">
+      許可されたGoogleアカウントのみ閲覧・編集できます。<br>
+      ※LINEから開いた場合は「Safari / Chromeで開く」を選択してください。
+    </p>
+    <button type="button" id="google-login-btn" class="google-btn">
+      <span>G</span>
+      <span>Googleアカウントでログイン</span>
+    </button>
+    <div id="lock-error" class="lock-error"></div>
+  </div>
+
+  <!-- メイン画面（認証後に表示） -->
+  <div id="app-container" class="container" style="display:none;">
     <header>
-      <div class="subtitle">~ SEOUL TRIP ITINERARY ~</div>
+      <div class="subtitle">～ SEOUL TRIP ITINERARY ～</div>
+      <button type="button" class="logout-btn" id="logout-btn">ログアウト</button>
     </header>
 
     <!-- 4タブ切り替え -->
@@ -588,7 +645,7 @@
       <button class="tab-btn" data-tab="expense">精算</button>
     </nav>
 
-    <!-- ホテル情報（旅程表の上部に常設） -->
+    <!-- ホテル情報 -->
     <section id="hotel-section" class="hotel-card">
       <div class="hotel-header">
         <span class="hotel-label">STAY / 宿泊ホテル</span>
@@ -629,7 +686,7 @@
       <button class="sub-btn" data-todostatus="DONE">完了済み</button>
     </div>
 
-    <!-- 精算タブ用：自動割り勘計算サマリー -->
+    <!-- 精算タブ用サマリー -->
     <section id="settle-summary" class="settle-summary" style="display:none;">
       <div class="settle-title">SETTLEMENT / 割り勘精算結果</div>
       <div id="settle-result" class="settle-result-box"></div>
@@ -638,7 +695,6 @@
     <!-- 追加フォーム -->
     <section class="card-box">
       <form id="add-form" class="form-grid">
-        <!-- 旅程表フォーム -->
         <div class="row" id="schedule-fields">
           <select id="in-day">
             <option value="1日目">1日目</option>
@@ -659,7 +715,6 @@
           <input type="time" id="in-end-time" title="終了時間">
         </div>
 
-        <!-- 行きたいリストフォーム -->
         <div class="row" id="wishlist-fields" style="display:none;">
           <select id="in-wish-cat">
             <option value="カフェ・グルメ">カフェ・グルメ</option>
@@ -670,7 +725,6 @@
           <input type="text" id="in-area" placeholder="エリア（例：聖水 / 漢南洞）">
         </div>
 
-        <!-- 出発前ToDoフォーム -->
         <div class="row" id="todo-fields" style="display:none;">
           <select id="in-assignee">
             <option value="共通">共通</option>
@@ -680,7 +734,6 @@
           <input type="text" id="in-deadline" placeholder="期限目安（例：1週間前 / 前日）">
         </div>
 
-        <!-- 精算フォーム -->
         <div class="row" id="expense-fields" style="display:none;">
           <select id="in-payer">
             <option value="moeka">支払：moeka</option>
@@ -703,7 +756,6 @@
       </form>
     </section>
 
-    <!-- 表示エリア（旅程表はタイムテーブル、それ以外はリスト） -->
     <div id="schedule-container" class="schedule-timeline"></div>
     <ul id="item-list" class="item-list" style="display:none;"></ul>
   </div>
@@ -761,6 +813,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc,
       doc, onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -776,11 +831,16 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
     const db = getFirestore(app);
-    const COL_NAME = "korea_trip_2027_v1";
+
+    const COL_NAME = "korea_trip_2027_google";
     const itemsCol = collection(db, COL_NAME);
     const hotelDocRef = doc(db, COL_NAME, "_hotel_info_");
 
+    let unsubItems = null;
+    let unsubHotel = null;
     let allItems = [];
     let hotelData = { name: "", address: "" };
     let currentTab = "schedule";
@@ -788,22 +848,72 @@
     let currentTodoFilter = "ALL";
     let editingId = null;
 
+    const lockScreen = document.getElementById("lock-screen");
+    const appContainer = document.getElementById("app-container");
+    const lockError = document.getElementById("lock-error");
     const scheduleContainer = document.getElementById("schedule-container");
     const listEl = document.getElementById("item-list");
     const addForm = document.getElementById("add-form");
     const titleInput = document.getElementById("in-title");
     const memoInput = document.getElementById("in-memo");
 
-    // =========================
-    // ホテル情報リアルタイム同期
-    // =========================
-    onSnapshot(hotelDocRef, (snap) => {
-      if (snap.exists()) {
-        hotelData = snap.data();
+    function showLockError(msg) {
+      lockScreen.style.display = "block";
+      appContainer.style.display = "none";
+      lockError.textContent = msg;
+      lockError.style.display = "block";
+    }
+
+    // Googleログインボタン
+    document.getElementById("google-login-btn").addEventListener("click", async () => {
+      lockError.style.display = "none";
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showLockError("ログインに失敗しました（" + err.code + "）。LINE内ブラウザの場合はSafariまたはChromeで開き直してください。");
       }
-      renderHotel();
     });
 
+    // ログアウトボタン
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (unsubItems) unsubItems();
+      if (unsubHotel) unsubHotel();
+      await signOut(auth);
+    });
+
+    // ログイン状態監視
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        if (unsubItems) unsubItems();
+        if (unsubHotel) unsubHotel();
+        lockScreen.style.display = "block";
+        appContainer.style.display = "none";
+        return;
+      }
+
+      unsubHotel = onSnapshot(hotelDocRef, (snap) => {
+        hotelData = snap.exists() ? snap.data() : { name: "", address: "" };
+        renderHotel();
+      }, (err) => {
+        signOut(auth);
+        showLockError("このGoogleアカウント（" + user.email + "）はアクセス権限がありません。許可された2人のGmailでログインしてください。");
+      });
+
+      const q = query(itemsCol, orderBy("createdAt", "asc"));
+      unsubItems = onSnapshot(q, (snapshot) => {
+        allItems = snapshot.docs
+          .filter(d => d.id !== "_hotel_info_")
+          .map(d => ({ id: d.id, ...d.data() }));
+        lockScreen.style.display = "none";
+        appContainer.style.display = "block";
+        render();
+      }, (err) => {
+        signOut(auth);
+        showLockError("このGoogleアカウント（" + user.email + "）はアクセス権限がありません。");
+      });
+    });
+
+    // ホテル情報
     function renderHotel() {
       const nameEl = document.getElementById("hotel-name-text");
       const addrEl = document.getElementById("hotel-addr-text");
@@ -853,9 +963,7 @@
       setTimeout(() => { btn.textContent = "住所をコピー"; }, 1500);
     });
 
-    // =========================
-    // メインタブ・サブフィルター
-    // =========================
+    // タブ・フィルター制御
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -916,9 +1024,7 @@
       }
     }
 
-    // =========================
     // 新規追加
-    // =========================
     addForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const title = titleInput.value.trim();
@@ -969,17 +1075,6 @@
       document.getElementById("in-amount").value = "";
     });
 
-    // =========================
-    // リアルタイムデータ取得
-    // =========================
-    const q = query(itemsCol, orderBy("createdAt", "asc"));
-    onSnapshot(q, (snapshot) => {
-      allItems = snapshot.docs
-        .filter(d => d.id !== "_hotel_info_")
-        .map(d => ({ id: d.id, ...d.data() }));
-      render();
-    });
-
     function appendTextWithLinks(container, text) {
       const urlRegex = /(https?:\/\/[^\s]+)/g;
       const parts = text.split(urlRegex);
@@ -997,380 +1092,4 @@
       });
     }
 
-    // =========================
-    // 割り勘精算ロジック
-    // =========================
-    function renderSettlement(expenses) {
-      const box = document.getElementById("settle-result");
-      box.innerHTML = "";
-
-      const currencies = ["KRW", "JPY"];
-      let hasAny = false;
-
-      currencies.forEach(curr => {
-        const list = expenses.filter(e => (e.currency || "KRW") === curr);
-        if (list.length === 0) return;
-        hasAny = true;
-
-        const moekaPaid = list.filter(e => e.payer === "moeka").reduce((s, e) => s + Number(e.amount || 0), 0);
-        const yuPaid = list.filter(e => e.payer === "yu").reduce((s, e) => s + Number(e.amount || 0), 0);
-        const total = moekaPaid + yuPaid;
-        const half = total / 2;
-        const diff = Math.round(Math.abs(moekaPaid - half));
-        const unit = curr === "KRW" ? "₩" : "¥";
-
-        const line = document.createElement("div");
-        line.className = "settle-line";
-
-        const leftText = document.createElement("span");
-        const rightText = document.createElement("span");
-        rightText.className = "settle-amount";
-
-        if (diff === 0) {
-          leftText.textContent = `${curr}：精算完了（差額なし）`;
-          rightText.textContent = `${unit}0`;
-        } else if (moekaPaid > yuPaid) {
-          leftText.textContent = `yu → moeka へ支払い`;
-          rightText.textContent = `${unit}${diff.toLocaleString()}`;
-        } else {
-          leftText.textContent = `moeka → yu へ支払い`;
-          rightText.textContent = `${unit}${diff.toLocaleString()}`;
-        }
-
-        line.append(leftText, rightText);
-        box.appendChild(line);
-
-        const sub = document.createElement("div");
-        sub.className = "settle-sub";
-        sub.textContent = `${curr}合計 ${unit}${total.toLocaleString()}（moeka立替: ${unit}${moekaPaid.toLocaleString()} / yu立替: ${unit}${yuPaid.toLocaleString()}）`;
-        box.appendChild(sub);
-      });
-
-      if (!hasAny) {
-        const empty = document.createElement("div");
-        empty.className = "settle-sub";
-        empty.textContent = "まだ支払い履歴がありません。下のフォームから追加すると自動計算されます。";
-        box.appendChild(empty);
-      }
-    }
-
-    // =========================
-    // メイン描画
-    // =========================
-    function render() {
-      if (currentTab === "schedule") {
-        renderScheduleTimeline();
-      } else {
-        renderStandardList();
-      }
-    }
-
-    // 1. 旅程表（タイムテーブル形式・チェックボックスなし）
-    function renderScheduleTimeline() {
-      scheduleContainer.innerHTML = "";
-      let items = allItems.filter(item => item.type === "schedule");
-
-      if (currentDayFilter !== "ALL") {
-        items = items.filter(item => item.day === currentDayFilter);
-      }
-
-      // 旧データの time フィールド互換も考慮して開始時間順ソート
-      items.sort((a, b) => {
-        const dayCmp = (a.day || "").localeCompare(b.day || "", "ja");
-        if (dayCmp !== 0) return dayCmp;
-        const sA = a.startTime || a.time || "99:99";
-        const sB = b.startTime || b.time || "99:99";
-        return sA.localeCompare(sB);
-      });
-
-      if (items.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "予定がまだ登録されていません";
-        scheduleContainer.appendChild(empty);
-        return;
-      }
-
-      let lastDay = "";
-      items.forEach(item => {
-        if (currentDayFilter === "ALL" && item.day !== lastDay) {
-          lastDay = item.day;
-          const divHeader = document.createElement("div");
-          divHeader.className = "day-divider";
-          divHeader.textContent = item.day;
-          scheduleContainer.appendChild(divHeader);
-        }
-
-        const row = document.createElement("div");
-        row.className = "tl-row";
-
-        // 左：時間カラム
-        const timeCol = document.createElement("div");
-        timeCol.className = "tl-time-col";
-        const startStr = item.startTime || item.time || "--:--";
-        const startEl = document.createElement("div");
-        startEl.className = "tl-start";
-        startEl.textContent = startStr;
-        timeCol.appendChild(startEl);
-
-        if (item.endTime) {
-          const endEl = document.createElement("div");
-          endEl.className = "tl-end";
-          endEl.textContent = `〜 ${item.endTime}`;
-          timeCol.appendChild(endEl);
-        }
-
-        // 中央：タイムライン軸
-        const lineCol = document.createElement("div");
-        lineCol.className = "tl-line-col";
-        const dot = document.createElement("div");
-        dot.className = "tl-dot";
-        const stem = document.createElement("div");
-        stem.className = "tl-stem";
-        lineCol.append(dot, stem);
-
-        // 右：予定カード
-        const card = document.createElement("div");
-        card.className = "tl-card";
-
-        const top = document.createElement("div");
-        top.className = "item-top";
-        const badges = document.createElement("div");
-        badges.className = "badge-group";
-
-        if (item.sub) {
-          const b = document.createElement("span");
-          b.className = "badge badge-gold";
-          b.textContent = item.sub;
-          badges.appendChild(b);
-        }
-        top.appendChild(badges);
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "item-title";
-        titleEl.textContent = item.title;
-
-        card.append(top, titleEl);
-
-        if (item.memo) {
-          const memoEl = document.createElement("div");
-          memoEl.className = "item-memo";
-          appendTextWithLinks(memoEl, item.memo);
-          card.appendChild(memoEl);
-        }
-
-        card.appendChild(createActionBar(item, true));
-        row.append(timeCol, lineCol, card);
-        scheduleContainer.appendChild(row);
-      });
-    }
-
-    // 2. 行きたい / 出発前ToDo / 精算リスト
-    function renderStandardList() {
-      listEl.innerHTML = "";
-      let items = allItems.filter(item => item.type === currentTab);
-
-      if (currentTab === "expense") {
-        renderSettlement(items);
-      }
-
-      if (currentTab === "todo") {
-        if (currentTodoFilter === "UNDONE") {
-          items = items.filter(item => !item.done);
-        } else if (currentTodoFilter === "DONE") {
-          items = items.filter(item => item.done);
-        }
-      }
-
-      if (items.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "該当する項目がありません";
-        listEl.appendChild(empty);
-        return;
-      }
-
-      items.forEach(item => {
-        const li = document.createElement("li");
-        li.className = "item-card" + (item.done && currentTab !== "expense" ? " is-done" : "");
-
-        // 精算タブ以外はチェックボックスを表示
-        if (currentTab !== "expense") {
-          const checkWrap = document.createElement("div");
-          checkWrap.className = "check-wrap";
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.checked = !!item.done;
-          cb.addEventListener("change", () => {
-            updateDoc(doc(db, COL_NAME, item.id), { done: cb.checked });
-          });
-          checkWrap.appendChild(cb);
-          li.appendChild(checkWrap);
-        }
-
-        const body = document.createElement("div");
-        body.className = "item-body";
-
-        const top = document.createElement("div");
-        top.className = "item-top";
-        const badges = document.createElement("div");
-        badges.className = "badge-group";
-
-        if (currentTab === "expense") {
-          const payerBadge = document.createElement("span");
-          payerBadge.className = "badge badge-gold";
-          payerBadge.textContent = `支払: ${item.payer || "moeka"}`;
-          badges.appendChild(payerBadge);
-
-          const priceEl = document.createElement("span");
-          priceEl.className = "price-tag";
-          const unit = (item.currency || "KRW") === "KRW" ? "₩" : "¥";
-          priceEl.textContent = `${unit}${Number(item.amount || 0).toLocaleString()}`;
-          top.append(badges, priceEl);
-        } else {
-          if (item.sub) {
-            const subBadge = document.createElement("span");
-            subBadge.className = "badge";
-            subBadge.textContent = item.sub;
-            badges.appendChild(subBadge);
-          }
-          top.appendChild(badges);
-        }
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "item-title";
-        titleEl.textContent = item.title;
-
-        body.append(top, titleEl);
-
-        if (item.memo) {
-          const memoEl = document.createElement("div");
-          memoEl.className = "item-memo";
-          appendTextWithLinks(memoEl, item.memo);
-          body.appendChild(memoEl);
-        }
-
-        body.appendChild(createActionBar(item, currentTab === "wishlist"));
-        li.appendChild(body);
-        listEl.appendChild(li);
-      });
-    }
-
-    function createActionBar(item, showMaps) {
-      const actionBar = document.createElement("div");
-      actionBar.className = "action-bar";
-
-      const mapLinks = document.createElement("div");
-      mapLinks.className = "map-links";
-
-      if (showMaps) {
-        const qText = encodeURIComponent(item.title);
-        const naverA = document.createElement("a");
-        naverA.className = "chip-btn chip-naver";
-        naverA.href = `https://map.naver.com/p/search/${qText}`;
-        naverA.target = "_blank";
-        naverA.rel = "noopener noreferrer";
-        naverA.textContent = "NAVERマップ";
-
-        const googleA = document.createElement("a");
-        googleA.className = "chip-btn chip-google";
-        googleA.href = `https://www.google.com/maps/search/?api=1&query=${qText}`;
-        googleA.target = "_blank";
-        googleA.rel = "noopener noreferrer";
-        googleA.textContent = "Googleマップ";
-
-        mapLinks.append(naverA, googleA);
-      }
-
-      const editLinks = document.createElement("div");
-      editLinks.className = "edit-links";
-
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "chip-btn";
-      editBtn.textContent = "編集";
-      editBtn.addEventListener("click", () => openEditModal(item));
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "chip-btn chip-del";
-      delBtn.textContent = "削除";
-      delBtn.addEventListener("click", () => {
-        if (confirm(`「${item.title}」を削除しますか？`)) {
-          deleteDoc(doc(db, COL_NAME, item.id));
-        }
-      });
-
-      editLinks.append(editBtn, delBtn);
-      actionBar.append(mapLinks, editLinks);
-      return actionBar;
-    }
-
-    // =========================
-    // 編集モーダル
-    // =========================
-    const modal = document.getElementById("edit-modal");
-    const editTypeSelect = document.getElementById("edit-type");
-
-    function updateModalFields(type) {
-      document.getElementById("edit-time-row").style.display = type === "schedule" ? "flex" : "none";
-      document.getElementById("edit-day").style.display = type === "schedule" ? "block" : "none";
-      document.getElementById("edit-expense-row").style.display = type === "expense" ? "flex" : "none";
-      document.getElementById("edit-sub").style.display = type === "expense" ? "none" : "block";
-    }
-
-    editTypeSelect.addEventListener("change", () => {
-      updateModalFields(editTypeSelect.value);
-    });
-
-    function openEditModal(item) {
-      editingId = item.id;
-      const t = item.type || "schedule";
-      editTypeSelect.value = t;
-      updateModalFields(t);
-
-      document.getElementById("edit-day").value = item.day || "1日目";
-      document.getElementById("edit-start-time").value = item.startTime || item.time || "";
-      document.getElementById("edit-end-time").value = item.endTime || "";
-      document.getElementById("edit-payer").value = item.payer || "moeka";
-      document.getElementById("edit-currency").value = item.currency || "KRW";
-      document.getElementById("edit-amount").value = item.amount || "";
-      document.getElementById("edit-sub").value = item.sub || "";
-      document.getElementById("edit-title").value = item.title || "";
-      document.getElementById("edit-memo").value = item.memo || "";
-      modal.classList.add("open");
-    }
-
-    document.getElementById("close-modal").addEventListener("click", () => {
-      modal.classList.remove("open");
-      editingId = null;
-    });
-
-    document.getElementById("edit-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!editingId) return;
-
-      const t = editTypeSelect.value;
-      const updateData = {
-        type: t,
-        day: document.getElementById("edit-day").value,
-        startTime: document.getElementById("edit-start-time").value,
-        endTime: document.getElementById("edit-end-time").value,
-        sub: document.getElementById("edit-sub").value.trim(),
-        title: document.getElementById("edit-title").value.trim(),
-        memo: document.getElementById("edit-memo").value.trim()
-      };
-
-      if (t === "expense") {
-        updateData.payer = document.getElementById("edit-payer").value;
-        updateData.currency = document.getElementById("edit-currency").value;
-        updateData.amount = parseFloat(document.getElementById("edit-amount").value) || 0;
-      }
-
-      await updateDoc(doc(db, COL_NAME, editingId), updateData);
-      modal.classList.remove("open");
-      editingId = null;
-    });
-  </script>
-</body>
-</html>
+    function render
