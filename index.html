@@ -1,1095 +1,515 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Seoul Trip Planner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-page: #f6f6f7;
-      --surface: #ffffff;
-      --surface-sub: #fafafa;
-      --border: #e4e4e7;
-      --border-gold: #dfd3bc;
-      --gold: #a6864b;
-      --gold-light: #f8f5ee;
-      --gold-grad: linear-gradient(135deg, #b8985c 0%, #98783e 100%);
-      --charcoal: #27272a;
-      --text-main: #27272a;
-      --text-sub: #71717a;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-    }
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import {
+    getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc,
+    doc, onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--text-main);
-      background: var(--bg-page);
-      padding: 18px 14px 64px;
-      letter-spacing: 0.02em;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    /* ログイン画面 */
-    .lock-screen {
-      max-width: 420px;
-      margin: 60px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--gold);
-      border-radius: 6px;
-      padding: 30px 22px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-    .lock-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: 1.35rem;
-      letter-spacing: 0.16em;
-      color: var(--gold);
-      margin-bottom: 12px;
-    }
-    .lock-desc {
-      font-size: 0.82rem;
-      color: var(--text-sub);
-      margin-bottom: 20px;
-      line-height: 1.65;
-    }
-    .google-btn {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: var(--surface);
-      color: var(--charcoal);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 11px 16px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      transition: border-color 0.18s, background 0.18s;
-    }
-    .google-btn:hover {
-      border-color: var(--gold);
-      background: var(--gold-light);
-    }
-    .lock-error {
-      margin-top: 12px;
-      font-size: 0.78rem;
-      color: #b91c1c;
-      line-height: 1.5;
-      display: none;
-    }
-
-    /* ヘッダー */
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--gold);
-      border-radius: 6px;
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      position: relative;
-    }
-    .subtitle {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: 1.35rem;
-      letter-spacing: 0.18em;
-      color: var(--gold);
-      margin: 0;
-    }
-    .logout-btn {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.68rem;
-      color: var(--text-sub);
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 3px 7px;
-      cursor: pointer;
-    }
-
-    /* メイン4タブ */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      padding: 10px 4px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-sub);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .tab-btn.active {
-      background: var(--charcoal);
-      color: #fff;
-      border-color: var(--charcoal);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-    }
-
-    /* ホテル情報ボックス */
-    .hotel-card {
-      background: var(--surface);
-      border: 1px solid var(--border-gold);
-      border-left: 3px solid var(--gold);
-      border-radius: 5px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-    .hotel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .hotel-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 0.1em;
-    }
-    .hotel-name {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--charcoal);
-      margin-bottom: 2px;
-    }
-    .hotel-addr {
-      font-size: 0.8rem;
-      color: var(--text-sub);
-      word-break: break-all;
-    }
-    .hotel-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .hotel-edit-form {
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .hotel-edit-form.open { display: flex; }
-
-    /* サブフィルター */
-    .sub-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-    .sub-tabs::-webkit-scrollbar { display: none; }
-    .sub-btn {
-      padding: 6px 14px;
-      border-radius: 3px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-sub);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
-    }
-    .sub-btn.active {
-      background: var(--gold-light);
-      color: var(--gold);
-      border-color: var(--gold);
-    }
-
-    /* 精算サマリーカード */
-    .settle-summary {
-      background: var(--surface);
-      border: 1px solid var(--border-gold);
-      border-top: 3px solid var(--gold);
-      border-radius: 5px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .settle-title {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 0.08em;
-      margin-bottom: 8px;
-    }
-    .settle-result-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .settle-line {
-      background: var(--gold-light);
-      border: 1px solid var(--border-gold);
-      border-radius: 4px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--charcoal);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .settle-amount {
-      font-size: 1.05rem;
-      color: var(--gold);
-    }
-    .settle-sub {
-      font-size: 0.75rem;
-      color: var(--text-sub);
-      margin-top: 6px;
-    }
-
-    /* 入力カード */
-    .card-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .time-sep {
-      font-size: 0.85rem;
-      color: var(--text-sub);
-      font-weight: 700;
-    }
-    input, select, textarea {
-      font-family: inherit;
-      font-size: 0.88rem;
-      color: var(--text-main);
-      background: var(--surface-sub);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 8px 10px;
-      outline: none;
-      transition: border-color 0.18s, background 0.18s;
-    }
-    input:focus, select:focus, textarea:focus {
-      background: #fff;
-      border-color: var(--gold);
-    }
-    input[type="text"], input[type="number"], textarea { flex: 1; min-width: 0; }
-    input[type="time"] { width: 106px; }
-
-    .primary-btn {
-      background: var(--gold-grad);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 9px 16px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      letter-spacing: 0.04em;
-    }
-    .primary-btn:hover { opacity: 0.92; }
-
-    /* タイムテーブル */
-    .schedule-timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-    .day-divider {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: var(--gold-light);
-      border: 1px solid var(--border-gold);
-      padding: 6px 12px;
-      border-radius: 4px;
-      margin: 14px 0 10px;
-      letter-spacing: 0.08em;
-    }
-    .day-divider:first-child { margin-top: 0; }
-
-    .tl-row {
-      display: flex;
-      align-items: stretch;
-      gap: 12px;
-    }
-    .tl-time-col {
-      width: 64px;
-      flex-shrink: 0;
-      text-align: right;
-      padding-top: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .tl-start {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--charcoal);
-      line-height: 1.2;
-    }
-    .tl-end {
-      font-size: 0.74rem;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-    .tl-line-col {
-      width: 14px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-    }
-    .tl-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 2px solid var(--gold);
-      margin-top: 15px;
-      z-index: 1;
-    }
-    .tl-stem {
-      width: 1.5px;
-      flex: 1;
-      background: var(--border-gold);
-      margin-top: 2px;
-    }
-    .tl-row:last-child .tl-stem { background: transparent; }
-    .tl-card {
-      flex: 1;
-      min-width: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow);
-    }
-
-    /* 通常リスト */
-    .item-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .item-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 12px 14px;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-    }
-    .item-card.is-done {
-      opacity: 0.58;
-      background: var(--surface-sub);
-    }
-    .check-wrap { padding-top: 2px; }
-    input[type="checkbox"] {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 18px; height: 18px;
-      border-radius: 3px;
-      border: 1.5px solid #c4c4cc;
-      background: #fff;
-      cursor: pointer;
-      position: relative;
-      padding: 0;
-      margin: 0;
-    }
-    input[type="checkbox"]:checked {
-      background: var(--gold);
-      border-color: var(--gold);
-    }
-    input[type="checkbox"]:checked::after {
-      content: "✓";
-      position: absolute;
-      color: #fff;
-      font-size: 12px;
-      font-weight: bold;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -52%);
-    }
-
-    .item-body { flex: 1; min-width: 0; }
-    .item-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .badge-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-    .badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 3px;
-      background: var(--surface-sub);
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-    }
-    .badge-gold {
-      background: var(--gold-light);
-      color: var(--gold);
-      border-color: var(--border-gold);
-    }
-    .price-tag {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--charcoal);
-      font-variant-numeric: tabular-nums;
-    }
-    .item-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      word-break: break-word;
-      color: var(--charcoal);
-    }
-    .is-done .item-title {
-      text-decoration: line-through;
-      color: var(--text-sub);
-    }
-    .item-memo {
-      font-size: 0.8rem;
-      color: var(--text-sub);
-      margin-top: 4px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .item-memo a {
-      color: var(--gold);
-      text-decoration: underline;
-    }
-
-    .action-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px solid #f0f0f2;
-    }
-    .map-links, .edit-links {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-    .chip-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.71rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 3px;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      background: var(--surface-sub);
-      color: var(--text-main);
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .chip-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .chip-naver { color: #15803d; border-color: #d1fae5; background: #f6fdf9; }
-    .chip-google { color: #1d4ed8; border-color: #dbeafe; background: #f6f9ff; }
-    .chip-del { color: #991b1b; border-color: #fee2e2; background: #fffafa; }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--text-sub);
-      font-size: 0.84rem;
-      background: var(--surface);
-      border-radius: 5px;
-      border: 1px dashed var(--border);
-    }
-
-    /* 編集モーダル */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(24, 24, 27, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 460px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--gold);
-      border-radius: 6px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-    }
-    .modal h2 {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      color: var(--charcoal);
-      letter-spacing: 0.05em;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .cancel-btn {
-      background: #f4f4f5;
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 8px 14px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <!-- Googleログイン画面 -->
-  <div id="lock-screen" class="lock-screen">
-    <div class="lock-title">✧ SEOUL TRIP ITINERARY ✧</div>
-    <p class="lock-desc">
-      許可されたGoogleアカウントのみ閲覧・編集できます。<br>
-      ※LINEから開いた場合は「Safari / Chromeで開く」を選択してください。
-    </p>
-    <button type="button" id="google-login-btn" class="google-btn">
-      <span>G</span>
-      <span>Googleアカウントでログイン</span>
-    </button>
-    <div id="lock-error" class="lock-error"></div>
-  </div>
-
-  <!-- メイン画面（認証後に表示） -->
-  <div id="app-container" class="container" style="display:none;">
-    <header>
-      <div class="subtitle">～ SEOUL TRIP ITINERARY ～</div>
-      <button type="button" class="logout-btn" id="logout-btn">ログアウト</button>
-    </header>
-
-    <!-- 4タブ切り替え -->
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="schedule">旅程表</button>
-      <button class="tab-btn" data-tab="wishlist">wish list</button>
-      <button class="tab-btn" data-tab="todo">ToDo</button>
-      <button class="tab-btn" data-tab="expense">精算</button>
-    </nav>
-
-    <!-- ホテル情報 -->
-    <section id="hotel-section" class="hotel-card">
-      <div class="hotel-header">
-        <span class="hotel-label">STAY / 宿泊ホテル</span>
-        <button type="button" class="chip-btn" id="toggle-hotel-edit">✎ 編集</button>
-      </div>
-      <div id="hotel-display">
-        <div class="hotel-name" id="hotel-name-text">未登録（右上の「編集」からホテル名と住所を登録）</div>
-        <div class="hotel-addr" id="hotel-addr-text"></div>
-        <div class="hotel-actions" id="hotel-map-actions" style="display:none;">
-          <button type="button" class="chip-btn" id="copy-hotel-addr">住所をコピー</button>
-          <a class="chip-btn chip-naver" id="hotel-naver-link" target="_blank" rel="noopener noreferrer">NAVERマップ</a>
-          <a class="chip-btn chip-google" id="hotel-google-link" target="_blank" rel="noopener noreferrer">Googleマップ</a>
-        </div>
-      </div>
-      <form id="hotel-form" class="hotel-edit-form">
-        <input type="text" id="in-hotel-name" placeholder="ホテル名（例：相鉄ホテルズ ザ・スプラジール ソウル明洞）">
-        <input type="text" id="in-hotel-addr" placeholder="住所（韓国語または英語・日本語）">
-        <div class="row" style="justify-content:flex-end;">
-          <button type="button" class="cancel-btn" id="cancel-hotel-edit">閉じる</button>
-          <button type="submit" class="primary-btn">ホテル情報を保存</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- 旅程表用：日程フィルター -->
-    <div id="day-filter-bar" class="sub-tabs">
-      <button class="sub-btn active" data-day="ALL">すべて</button>
-      <button class="sub-btn" data-day="1日目">1日目</button>
-      <button class="sub-btn" data-day="2日目">2日目</button>
-      <button class="sub-btn" data-day="3日目">3日目</button>
-      <button class="sub-btn" data-day="4日目">4日目</button>
-    </div>
-
-    <!-- 出発前ToDo用：完了/未完了フィルター -->
-    <div id="todo-filter-bar" class="sub-tabs" style="display:none;">
-      <button class="sub-btn active" data-todostatus="ALL">すべて</button>
-      <button class="sub-btn" data-todostatus="UNDONE">未完了のみ</button>
-      <button class="sub-btn" data-todostatus="DONE">完了済み</button>
-    </div>
-
-    <!-- 精算タブ用サマリー -->
-    <section id="settle-summary" class="settle-summary" style="display:none;">
-      <div class="settle-title">SETTLEMENT / 割り勘精算結果</div>
-      <div id="settle-result" class="settle-result-box"></div>
-    </section>
-
-    <!-- 追加フォーム -->
-    <section class="card-box">
-      <form id="add-form" class="form-grid">
-        <div class="row" id="schedule-fields">
-          <select id="in-day">
-            <option value="1日目">1日目</option>
-            <option value="2日目">2日目</option>
-            <option value="3日目">3日目</option>
-            <option value="4日目">4日目</option>
-          </select>
-          <select id="in-cat">
-            <option value="カフェ・グルメ">カフェ・グルメ</option>
-            <option value="ショッピング">ショッピング</option>
-            <option value="推し活・観光">推し活・観光</option>
-            <option value="移動・ホテル">移動・ホテル</option>
-          </select>
-        </div>
-        <div class="row" id="schedule-time-fields">
-          <input type="time" id="in-start-time" title="開始時間">
-          <span class="time-sep">〜</span>
-          <input type="time" id="in-end-time" title="終了時間">
-        </div>
-
-        <div class="row" id="wishlist-fields" style="display:none;">
-          <select id="in-wish-cat">
-            <option value="カフェ・グルメ">カフェ・グルメ</option>
-            <option value="ショッピング">ショッピング</option>
-            <option value="美容・サロン">美容・サロン</option>
-            <option value="推し活・スポット">推し活・スポット</option>
-          </select>
-          <input type="text" id="in-area" placeholder="エリア（例：聖水 / 漢南洞）">
-        </div>
-
-        <div class="row" id="todo-fields" style="display:none;">
-          <select id="in-assignee">
-            <option value="共通">共通</option>
-            <option value="moeka">moeka</option>
-            <option value="yu">yu</option>
-          </select>
-          <input type="text" id="in-deadline" placeholder="期限目安（例：1週間前 / 前日）">
-        </div>
-
-        <div class="row" id="expense-fields" style="display:none;">
-          <select id="in-payer">
-            <option value="moeka">支払：moeka</option>
-            <option value="yu">支払：yu</option>
-          </select>
-          <select id="in-currency">
-            <option value="KRW">KRW (ウォン)</option>
-            <option value="JPY">JPY (円)</option>
-          </select>
-          <input type="number" id="in-amount" placeholder="金額" min="0" step="any">
-        </div>
-
-        <div class="row">
-          <input type="text" id="in-title" placeholder="場所・予定名（例：聖水 カフェ）" required>
-        </div>
-        <div class="row">
-          <input type="text" id="in-memo" placeholder="メモ・URLなど（任意）">
-          <button type="submit" class="primary-btn">＋ 追加</button>
-        </div>
-      </form>
-    </section>
-
-    <div id="schedule-container" class="schedule-timeline"></div>
-    <ul id="item-list" class="item-list" style="display:none;"></ul>
-  </div>
-
-  <!-- 編集モーダル -->
-  <div id="edit-modal" class="modal-backdrop">
-    <div class="modal">
-      <h2>内容を編集</h2>
-      <form id="edit-form" class="form-grid">
-        <div class="row">
-          <select id="edit-type">
-            <option value="schedule">旅程表</option>
-            <option value="wishlist">wish list</option>
-            <option value="todo">ToDo</option>
-            <option value="expense">精算</option>
-          </select>
-          <select id="edit-day">
-            <option value="1日目">1日目</option>
-            <option value="2日目">2日目</option>
-            <option value="3日目">3日目</option>
-            <option value="4日目">4日目</option>
-          </select>
-        </div>
-
-        <div class="row" id="edit-time-row">
-          <input type="time" id="edit-start-time">
-          <span class="time-sep">〜</span>
-          <input type="time" id="edit-end-time">
-        </div>
-
-        <div class="row" id="edit-expense-row" style="display:none;">
-          <select id="edit-payer">
-            <option value="moeka">支払：moeka</option>
-            <option value="yu">支払：yu</option>
-          </select>
-          <select id="edit-currency">
-            <option value="KRW">KRW (ウォン)</option>
-            <option value="JPY">JPY (円)</option>
-          </select>
-          <input type="number" id="edit-amount" placeholder="金額" min="0" step="any">
-        </div>
-
-        <input type="text" id="edit-sub" placeholder="カテゴリ / エリア / 担当（共通・moeka・yu）">
-        <input type="text" id="edit-title" required placeholder="タイトル・場所名">
-        <textarea id="edit-memo" rows="3" placeholder="メモ・URLなど"></textarea>
-
-        <div class="modal-actions">
-          <button type="button" class="cancel-btn" id="close-modal">キャンセル</button>
-          <button type="submit" class="primary-btn">保存する</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import {
-      getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc,
-      doc, onSnapshot, query, orderBy, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-    // ▼ Firebase Console の設定値に書き換えてください
-    const firebaseConfig = {
+  // ▼ 1. ここを自分のFirebase設定値に書き換える（引用符 " " を消さないように注意）
+  const firebaseConfig = {
       apiKey: "AIzaSyApUmdHBr9eYD-qgiuE2STOz8gccE_igg8",
       authDomain: "seoul-trip2.firebaseapp.com",
       projectId: "seoul-trip2",
       storageBucket: "seoul-trip2.firebasestorage.app",
       messagingSenderId: "86423219347",
       appId: "1:86423219347:web:4996e5ca920b1a8b207166"
-    };
+  };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
-    const db = getFirestore(app);
+  const lockScreen = document.getElementById("lock-screen");
+  const appContainer = document.getElementById("app-container");
+  const lockError = document.getElementById("lock-error");
 
-    const COL_NAME = "korea_trip_2027_google";
-    const itemsCol = collection(db, COL_NAME);
-    const hotelDocRef = doc(db, COL_NAME, "_hotel_info_");
+  function showLockError(msg) {
+    lockScreen.style.display = "block";
+    appContainer.style.display = "none";
+    lockError.textContent = msg;
+    lockError.style.display = "block";
+  }
 
-    let unsubItems = null;
-    let unsubHotel = null;
-    let allItems = [];
-    let hotelData = { name: "", address: "" };
-    let currentTab = "schedule";
-    let currentDayFilter = "ALL";
-    let currentTodoFilter = "ALL";
-    let editingId = null;
+  // 画面全体のJSエラーをキャッチして表示
+  window.addEventListener("error", (e) => {
+    showLockError("プログラムエラー: " + e.message);
+  });
 
-    const lockScreen = document.getElementById("lock-screen");
-    const appContainer = document.getElementById("app-container");
-    const lockError = document.getElementById("lock-error");
-    const scheduleContainer = document.getElementById("schedule-container");
-    const listEl = document.getElementById("item-list");
-    const addForm = document.getElementById("add-form");
-    const titleInput = document.getElementById("in-title");
-    const memoInput = document.getElementById("in-memo");
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const db = getFirestore(app);
 
-    function showLockError(msg) {
-      lockScreen.style.display = "block";
-      appContainer.style.display = "none";
-      lockError.textContent = msg;
-      lockError.style.display = "block";
-    }
+  const COL_NAME = "korea_trip_2027_google";
+  const itemsCol = collection(db, COL_NAME);
+  const hotelDocRef = doc(db, COL_NAME, "_hotel_info_");
 
-    // Googleログインボタン
-    document.getElementById("google-login-btn").addEventListener("click", async () => {
-    lockError.style.display = "none";
+  // リダイレクト戻りのエラー検知
+  getRedirectResult(auth).catch((err) => {
+    showLockError("リダイレクト認証エラー: " + err.code + " / " + err.message);
+  });
+
+  // ログインボタン（まずポップアップを試し、ブロックされたらリダイレクトへ自動切替）
+  document.getElementById("google-login-btn").addEventListener("click", async () => {
+    lockError.textContent = "Google認証画面を開いています...";
+    lockError.style.display = "block";
     try {
-      await signInWithRedirect(auth, provider);
+      await signInWithPopup(auth, provider);
     } catch (err) {
-      showLockError("ログインに失敗しました（" + err.code + "）");
+      if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+        await signInWithRedirect(auth, provider);
+      } else {
+        showLockError("ログイン失敗: " + err.code + " / " + err.message);
+      }
     }
-    });
+  });
 
-    // ログアウトボタン
-    document.getElementById("logout-btn").addEventListener("click", async () => {
+  let unsubItems = null;
+  let unsubHotel = null;
+  let allItems = [];
+  let hotelData = { name: "", address: "" };
+  let currentTab = "schedule";
+  let currentDayFilter = "ALL";
+  let currentTodoFilter = "ALL";
+  let editingId = null;
+
+  const scheduleContainer = document.getElementById("schedule-container");
+  const listEl = document.getElementById("item-list");
+  const addForm = document.getElementById("add-form");
+  const titleInput = document.getElementById("in-title");
+  const memoInput = document.getElementById("in-memo");
+
+  document.getElementById("logout-btn").addEventListener("click", async () => {
+    if (unsubItems) unsubItems();
+    if (unsubHotel) unsubHotel();
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
       if (unsubItems) unsubItems();
       if (unsubHotel) unsubHotel();
-      await signOut(auth);
+      lockScreen.style.display = "block";
+      appContainer.style.display = "none";
+      return;
+    }
+
+    unsubHotel = onSnapshot(hotelDocRef, (snap) => {
+      hotelData = snap.exists() ? snap.data() : { name: "", address: "" };
+      renderHotel();
+    }, (err) => {
+      signOut(auth);
+      showLockError("アクセス拒否（" + user.email + "）: Firestoreのルールにこのメールアドレスが登録されているか確認してください。");
     });
 
-    // ログイン状態監視
-    onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        if (unsubItems) unsubItems();
-        if (unsubHotel) unsubHotel();
-        lockScreen.style.display = "block";
-        appContainer.style.display = "none";
-        return;
-      }
-
-      unsubHotel = onSnapshot(hotelDocRef, (snap) => {
-        hotelData = snap.exists() ? snap.data() : { name: "", address: "" };
-        renderHotel();
-      }, (err) => {
-        signOut(auth);
-        showLockError("このGoogleアカウント（" + user.email + "）はアクセス権限がありません。許可された2人のGmailでログインしてください。");
-      });
-
-      const q = query(itemsCol, orderBy("createdAt", "asc"));
-      unsubItems = onSnapshot(q, (snapshot) => {
-        allItems = snapshot.docs
-          .filter(d => d.id !== "_hotel_info_")
-          .map(d => ({ id: d.id, ...d.data() }));
-        lockScreen.style.display = "none";
-        appContainer.style.display = "block";
-        render();
-      }, (err) => {
-        signOut(auth);
-        showLockError("このGoogleアカウント（" + user.email + "）はアクセス権限がありません。");
-      });
+    const q = query(itemsCol, orderBy("createdAt", "asc"));
+    unsubItems = onSnapshot(q, (snapshot) => {
+      allItems = snapshot.docs
+        .filter(d => d.id !== "_hotel_info_")
+        .map(d => ({ id: d.id, ...d.data() }));
+      lockScreen.style.display = "none";
+      appContainer.style.display = "block";
+      render();
+    }, (err) => {
+      signOut(auth);
+      showLockError("データ読込エラー: " + err.code);
     });
+  });
 
-    // ホテル情報
-    function renderHotel() {
-      const nameEl = document.getElementById("hotel-name-text");
-      const addrEl = document.getElementById("hotel-addr-text");
-      const actionsEl = document.getElementById("hotel-map-actions");
+  function renderHotel() {
+    const nameEl = document.getElementById("hotel-name-text");
+    const addrEl = document.getElementById("hotel-addr-text");
+    const actionsEl = document.getElementById("hotel-map-actions");
+    if (hotelData.name || hotelData.address) {
+      nameEl.textContent = hotelData.name || "ホテル名未設定";
+      addrEl.textContent = hotelData.address || "";
+      actionsEl.style.display = "flex";
+      const q = encodeURIComponent(hotelData.address || hotelData.name);
+      document.getElementById("hotel-naver-link").href = `https://map.naver.com/p/search/${q}`;
+      document.getElementById("hotel-google-link").href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+    } else {
+      nameEl.textContent = "未登録（右上の「編集」からホテル名と住所を登録）";
+      addrEl.textContent = "";
+      actionsEl.style.display = "none";
+    }
+  }
 
-      if (hotelData.name || hotelData.address) {
-        nameEl.textContent = hotelData.name || "ホテル名未設定";
-        addrEl.textContent = hotelData.address || "";
-        actionsEl.style.display = "flex";
-        const q = encodeURIComponent(hotelData.address || hotelData.name);
-        document.getElementById("hotel-naver-link").href = `https://map.naver.com/p/search/${q}`;
-        document.getElementById("hotel-google-link").href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  document.getElementById("toggle-hotel-edit").addEventListener("click", () => {
+    const form = document.getElementById("hotel-form");
+    document.getElementById("in-hotel-name").value = hotelData.name || "";
+    document.getElementById("in-hotel-addr").value = hotelData.address || "";
+    form.classList.toggle("open");
+  });
+
+  document.getElementById("cancel-hotel-edit").addEventListener("click", () => {
+    document.getElementById("hotel-form").classList.remove("open");
+  });
+
+  document.getElementById("hotel-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await setDoc(hotelDocRef, {
+      isMeta: true,
+      name: document.getElementById("in-hotel-name").value.trim(),
+      address: document.getElementById("in-hotel-addr").value.trim()
+    });
+    document.getElementById("hotel-form").classList.remove("open");
+  });
+
+  document.getElementById("copy-hotel-addr").addEventListener("click", async () => {
+    const text = hotelData.address || hotelData.name;
+    if (!text) return;
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById("copy-hotel-addr");
+    btn.textContent = "コピー完了";
+    setTimeout(() => { btn.textContent = "住所をコピー"; }, 1500);
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTab = btn.dataset.tab;
+      updateFormUI();
+      render();
+    });
+  });
+
+  document.querySelectorAll("#day-filter-bar .sub-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#day-filter-bar .sub-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentDayFilter = btn.dataset.day;
+      render();
+    });
+  });
+
+  document.querySelectorAll("#todo-filter-bar .sub-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#todo-filter-bar .sub-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTodoFilter = btn.dataset.todostatus;
+      render();
+    });
+  });
+
+  function updateFormUI() {
+    const isSch = currentTab === "schedule";
+    const isWish = currentTab === "wishlist";
+    const isTodo = currentTab === "todo";
+    const isExp = currentTab === "expense";
+
+    document.getElementById("hotel-section").style.display = isSch ? "block" : "none";
+    document.getElementById("day-filter-bar").style.display = isSch ? "flex" : "none";
+    document.getElementById("schedule-fields").style.display = isSch ? "flex" : "none";
+    document.getElementById("schedule-time-fields").style.display = isSch ? "flex" : "none";
+    document.getElementById("wishlist-fields").style.display = isWish ? "flex" : "none";
+    document.getElementById("todo-fields").style.display = isTodo ? "flex" : "none";
+    document.getElementById("todo-filter-bar").style.display = isTodo ? "flex" : "none";
+    document.getElementById("expense-fields").style.display = isExp ? "flex" : "none";
+    document.getElementById("settle-summary").style.display = isExp ? "block" : "none";
+    scheduleContainer.style.display = isSch ? "flex" : "none";
+    listEl.style.display = isSch ? "none" : "flex";
+
+    if (isSch) titleInput.placeholder = "場所・予定名（例：성수 카페 / 仁川空港到着）";
+    else if (isWish) titleInput.placeholder = "行きたいお店・やりたいこと（例：オリーブヤング旗艦店）";
+    else if (isTodo) titleInput.placeholder = "やること（例：eSIM購入 / K-ETA・Q-CODE確認）";
+    else titleInput.placeholder = "支払った内容（例：サムギョプサル夕食 / タクシー代）";
+  }
+
+  addForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    const memo = memoInput.value.trim();
+    if (!title) return;
+
+    let payload = { type: currentTab, title, memo, done: false, createdAt: serverTimestamp() };
+    if (currentTab === "schedule") {
+      payload.day = document.getElementById("in-day").value;
+      payload.startTime = document.getElementById("in-start-time").value;
+      payload.endTime = document.getElementById("in-end-time").value;
+      payload.sub = document.getElementById("in-cat").value;
+    } else if (currentTab === "wishlist") {
+      payload.day = "1日目";
+      const cat = document.getElementById("in-wish-cat").value;
+      const area = document.getElementById("in-area").value.trim();
+      payload.sub = area ? `${cat} / ${area}` : cat;
+    } else if (currentTab === "todo") {
+      payload.day = "1日目";
+      const who = document.getElementById("in-assignee").value;
+      const dl = document.getElementById("in-deadline").value.trim();
+      payload.sub = dl ? `${who}（期限: ${dl}）` : who;
+    } else if (currentTab === "expense") {
+      const amt = parseFloat(document.getElementById("in-amount").value);
+      if (isNaN(amt) || amt <= 0) { alert("金額を入力してください"); return; }
+      payload.payer = document.getElementById("in-payer").value;
+      payload.currency = document.getElementById("in-currency").value;
+      payload.amount = amt;
+    }
+
+    await addDoc(itemsCol, payload);
+    titleInput.value = "";
+    memoInput.value = "";
+    document.getElementById("in-start-time").value = "";
+    document.getElementById("in-end-time").value = "";
+    document.getElementById("in-area").value = "";
+    document.getElementById("in-deadline").value = "";
+    document.getElementById("in-amount").value = "";
+  });
+
+  function appendTextWithLinks(container, text) {
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    text.split(urlRegex).forEach(part => {
+      if (part.match(urlRegex)) {
+        const a = document.createElement("a");
+        a.href = part;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = part;
+        container.appendChild(a);
       } else {
-        nameEl.textContent = "未登録（右上の「編集」からホテル名と住所を登録）";
-        addrEl.textContent = "";
-        actionsEl.style.display = "none";
+        container.appendChild(document.createTextNode(part));
       }
+    });
+  }
+
+  function renderSettlement(expenses) {
+    const box = document.getElementById("settle-result");
+    box.innerHTML = "";
+    let hasAny = false;
+    ["KRW", "JPY"].forEach(curr => {
+      const list = expenses.filter(e => (e.currency || "KRW") === curr);
+      if (list.length === 0) return;
+      hasAny = true;
+      const moekaPaid = list.filter(e => e.payer === "moeka").reduce((s, e) => s + Number(e.amount || 0), 0);
+      const yuPaid = list.filter(e => e.payer === "yu").reduce((s, e) => s + Number(e.amount || 0), 0);
+      const total = moekaPaid + yuPaid;
+      const diff = Math.round(Math.abs(moekaPaid - total / 2));
+      const unit = curr === "KRW" ? "₩" : "¥";
+
+      const line = document.createElement("div");
+      line.className = "settle-line";
+      const leftText = document.createElement("span");
+      const rightText = document.createElement("span");
+      rightText.className = "settle-amount";
+
+      if (diff === 0) { leftText.textContent = `${curr}：精算完了（差額なし）`; rightText.textContent = `${unit}0`; }
+      else if (moekaPaid > yuPaid) { leftText.textContent = `yu → moeka へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+      else { leftText.textContent = `moeka → yu へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+
+      line.append(leftText, rightText);
+      box.appendChild(line);
+
+      const sub = document.createElement("div");
+      sub.className = "settle-sub";
+      sub.textContent = `${curr}合計 ${unit}${total.toLocaleString()}（moeka立替: ${unit}${moekaPaid.toLocaleString()} / yu立替: ${unit}${yuPaid.toLocaleString()}）`;
+      box.appendChild(sub);
+    });
+    if (!hasAny) {
+      const empty = document.createElement("div");
+      empty.className = "settle-sub";
+      empty.textContent = "まだ支払い履歴がありません。下のフォームから追加すると自動計算されます。";
+      box.appendChild(empty);
     }
+  }
 
-    document.getElementById("toggle-hotel-edit").addEventListener("click", () => {
-      const form = document.getElementById("hotel-form");
-      document.getElementById("in-hotel-name").value = hotelData.name || "";
-      document.getElementById("in-hotel-addr").value = hotelData.address || "";
-      form.classList.toggle("open");
+  function render() {
+    if (currentTab === "schedule") renderScheduleTimeline();
+    else renderStandardList();
+  }
+
+  function renderScheduleTimeline() {
+    scheduleContainer.innerHTML = "";
+    let items = allItems.filter(item => item.type === "schedule");
+    if (currentDayFilter !== "ALL") items = items.filter(item => item.day === currentDayFilter);
+    items.sort((a, b) => {
+      const dayCmp = (a.day || "").localeCompare(b.day || "", "ja");
+      if (dayCmp !== 0) return dayCmp;
+      return (a.startTime || a.time || "99:99").localeCompare(b.startTime || b.time || "99:99");
     });
+    if (items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "予定がまだ登録されていません";
+      scheduleContainer.appendChild(empty);
+      return;
+    }
+    let lastDay = "";
+    items.forEach(item => {
+      if (currentDayFilter === "ALL" && item.day !== lastDay) {
+        lastDay = item.day;
+        const divHeader = document.createElement("div");
+        divHeader.className = "day-divider";
+        divHeader.textContent = item.day;
+        scheduleContainer.appendChild(divHeader);
+      }
+      const row = document.createElement("div");
+      row.className = "tl-row";
+      const timeCol = document.createElement("div");
+      timeCol.className = "tl-time-col";
+      const startEl = document.createElement("div");
+      startEl.className = "tl-start";
+      startEl.textContent = item.startTime || item.time || "--:--";
+      timeCol.appendChild(startEl);
+      if (item.endTime) {
+        const endEl = document.createElement("div");
+        endEl.className = "tl-end";
+        endEl.textContent = `〜 ${item.endTime}`;
+        timeCol.appendChild(endEl);
+      }
+      const lineCol = document.createElement("div");
+      lineCol.className = "tl-line-col";
+      const dot = document.createElement("div"); dot.className = "tl-dot";
+      const stem = document.createElement("div"); stem.className = "tl-stem";
+      lineCol.append(dot, stem);
 
-    document.getElementById("cancel-hotel-edit").addEventListener("click", () => {
-      document.getElementById("hotel-form").classList.remove("open");
+      const card = document.createElement("div"); card.className = "tl-card";
+      const top = document.createElement("div"); top.className = "item-top";
+      const badges = document.createElement("div"); badges.className = "badge-group";
+      if (item.sub) {
+        const b = document.createElement("span"); b.className = "badge badge-gold"; b.textContent = item.sub;
+        badges.appendChild(b);
+      }
+      top.appendChild(badges);
+      const titleEl = document.createElement("div"); titleEl.className = "item-title"; titleEl.textContent = item.title;
+      card.append(top, titleEl);
+      if (item.memo) {
+        const memoEl = document.createElement("div"); memoEl.className = "item-memo";
+        appendTextWithLinks(memoEl, item.memo);
+        card.appendChild(memoEl);
+      }
+      card.appendChild(createActionBar(item, true));
+      row.append(timeCol, lineCol, card);
+      scheduleContainer.appendChild(row);
     });
+  }
 
-    document.getElementById("hotel-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await setDoc(hotelDocRef, {
-        isMeta: true,
-        name: document.getElementById("in-hotel-name").value.trim(),
-        address: document.getElementById("in-hotel-addr").value.trim()
-      });
-      document.getElementById("hotel-form").classList.remove("open");
-    });
-
-    document.getElementById("copy-hotel-addr").addEventListener("click", async () => {
-      const text = hotelData.address || hotelData.name;
-      if (!text) return;
-      await navigator.clipboard.writeText(text);
-      const btn = document.getElementById("copy-hotel-addr");
-      btn.textContent = "コピー完了";
-      setTimeout(() => { btn.textContent = "住所をコピー"; }, 1500);
-    });
-
-    // タブ・フィルター制御
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTab = btn.dataset.tab;
-        updateFormUI();
-        render();
-      });
-    });
-
-    document.querySelectorAll("#day-filter-bar .sub-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#day-filter-bar .sub-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentDayFilter = btn.dataset.day;
-        render();
-      });
-    });
-
-    document.querySelectorAll("#todo-filter-bar .sub-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#todo-filter-bar .sub-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTodoFilter = btn.dataset.todostatus;
-        render();
-      });
-    });
-
-    function updateFormUI() {
-      const isSch = currentTab === "schedule";
-      const isWish = currentTab === "wishlist";
-      const isTodo = currentTab === "todo";
-      const isExp = currentTab === "expense";
-
-      document.getElementById("hotel-section").style.display = isSch ? "block" : "none";
-      document.getElementById("day-filter-bar").style.display = isSch ? "flex" : "none";
-      document.getElementById("schedule-fields").style.display = isSch ? "flex" : "none";
-      document.getElementById("schedule-time-fields").style.display = isSch ? "flex" : "none";
-
-      document.getElementById("wishlist-fields").style.display = isWish ? "flex" : "none";
-      document.getElementById("todo-fields").style.display = isTodo ? "flex" : "none";
-      document.getElementById("todo-filter-bar").style.display = isTodo ? "flex" : "none";
-
-      document.getElementById("expense-fields").style.display = isExp ? "flex" : "none";
-      document.getElementById("settle-summary").style.display = isExp ? "block" : "none";
-
-      scheduleContainer.style.display = isSch ? "flex" : "none";
-      listEl.style.display = isSch ? "none" : "flex";
-
-      if (isSch) {
-        titleInput.placeholder = "場所・予定名（例：성수 카페 / 仁川空港到着）";
-      } else if (isWish) {
-        titleInput.placeholder = "行きたいお店・やりたいこと（例：オリーブヤング旗艦店）";
-      } else if (isTodo) {
-        titleInput.placeholder = "やること（例：eSIM購入 / K-ETA・Q-CODE確認）";
+  function renderStandardList() {
+    listEl.innerHTML = "";
+    let items = allItems.filter(item => item.type === currentTab);
+    if (currentTab === "expense") renderSettlement(items);
+    if (currentTab === "todo") {
+      if (currentTodoFilter === "UNDONE") items = items.filter(item => !item.done);
+      else if (currentTodoFilter === "DONE") items = items.filter(item => item.done);
+    }
+    if (items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "該当する項目がありません";
+      listEl.appendChild(empty);
+      return;
+    }
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.className = "item-card" + (item.done && currentTab !== "expense" ? " is-done" : "");
+      if (currentTab !== "expense") {
+        const checkWrap = document.createElement("div"); checkWrap.className = "check-wrap";
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!item.done;
+        cb.addEventListener("change", () => updateDoc(doc(db, COL_NAME, item.id), { done: cb.checked }));
+        checkWrap.appendChild(cb);
+        li.appendChild(checkWrap);
+      }
+      const body = document.createElement("div"); body.className = "item-body";
+      const top = document.createElement("div"); top.className = "item-top";
+      const badges = document.createElement("div"); badges.className = "badge-group";
+      if (currentTab === "expense") {
+        const payerBadge = document.createElement("span"); payerBadge.className = "badge badge-gold";
+        payerBadge.textContent = `支払: ${item.payer || "moeka"}`;
+        badges.appendChild(payerBadge);
+        const priceEl = document.createElement("span"); priceEl.className = "price-tag";
+        const unit = (item.currency || "KRW") === "KRW" ? "₩" : "¥";
+        priceEl.textContent = `${unit}${Number(item.amount || 0).toLocaleString()}`;
+        top.append(badges, priceEl);
       } else {
-        titleInput.placeholder = "支払った内容（例：サムギョプサル夕食 / タクシー代）";
-      }
-    }
-
-    // 新規追加
-    addForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = titleInput.value.trim();
-      const memo = memoInput.value.trim();
-      if (!title) return;
-
-      let payload = {
-        type: currentTab,
-        title,
-        memo,
-        done: false,
-        createdAt: serverTimestamp()
-      };
-
-      if (currentTab === "schedule") {
-        payload.day = document.getElementById("in-day").value;
-        payload.startTime = document.getElementById("in-start-time").value;
-        payload.endTime = document.getElementById("in-end-time").value;
-        payload.sub = document.getElementById("in-cat").value;
-      } else if (currentTab === "wishlist") {
-        payload.day = "1日目";
-        const cat = document.getElementById("in-wish-cat").value;
-        const area = document.getElementById("in-area").value.trim();
-        payload.sub = area ? `${cat} / ${area}` : cat;
-      } else if (currentTab === "todo") {
-        payload.day = "1日目";
-        const who = document.getElementById("in-assignee").value;
-        const dl = document.getElementById("in-deadline").value.trim();
-        payload.sub = dl ? `${who}（期限: ${dl}）` : who;
-      } else if (currentTab === "expense") {
-        const amt = parseFloat(document.getElementById("in-amount").value);
-        if (isNaN(amt) || amt <= 0) {
-          alert("金額を入力してください");
-          return;
+        if (item.sub) {
+          const subBadge = document.createElement("span"); subBadge.className = "badge"; subBadge.textContent = item.sub;
+          badges.appendChild(subBadge);
         }
-        payload.payer = document.getElementById("in-payer").value;
-        payload.currency = document.getElementById("in-currency").value;
-        payload.amount = amt;
+        top.appendChild(badges);
       }
-
-      await addDoc(itemsCol, payload);
-      titleInput.value = "";
-      memoInput.value = "";
-      document.getElementById("in-start-time").value = "";
-      document.getElementById("in-end-time").value = "";
-      document.getElementById("in-area").value = "";
-      document.getElementById("in-deadline").value = "";
-      document.getElementById("in-amount").value = "";
+      const titleEl = document.createElement("div"); titleEl.className = "item-title"; titleEl.textContent = item.title;
+      body.append(top, titleEl);
+      if (item.memo) {
+        const memoEl = document.createElement("div"); memoEl.className = "item-memo";
+        appendTextWithLinks(memoEl, item.memo);
+        body.appendChild(memoEl);
+      }
+      body.appendChild(createActionBar(item, currentTab === "wishlist"));
+      li.appendChild(body);
+      listEl.appendChild(li);
     });
+  }
 
-    function appendTextWithLinks(container, text) {
-      const urlRegex = /(https?:\/\/[^\s]+)/g;
-      const parts = text.split(urlRegex);
-      parts.forEach(part => {
-        if (part.match(urlRegex)) {
-          const a = document.createElement("a");
-          a.href = part;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = part;
-          container.appendChild(a);
-        } else {
-          container.appendChild(document.createTextNode(part));
-        }
-      });
+  function createActionBar(item, showMaps) {
+    const actionBar = document.createElement("div"); actionBar.className = "action-bar";
+    const mapLinks = document.createElement("div"); mapLinks.className = "map-links";
+    if (showMaps) {
+      const qText = encodeURIComponent(item.title);
+      const naverA = document.createElement("a"); naverA.className = "chip-btn chip-naver";
+      naverA.href = `https://map.naver.com/p/search/${qText}`; naverA.target = "_blank"; naverA.rel = "noopener noreferrer";
+      naverA.textContent = "NAVERマップ";
+      const googleA = document.createElement("a"); googleA.className = "chip-btn chip-google";
+      googleA.href = `https://www.google.com/maps/search/?api=1&query=${qText}`; googleA.target = "_blank"; googleA.rel = "noopener noreferrer";
+      googleA.textContent = "Googleマップ";
+      mapLinks.append(naverA, googleA);
     }
+    const editLinks = document.createElement("div"); editLinks.className = "edit-links";
+    const editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "chip-btn"; editBtn.textContent = "編集";
+    editBtn.addEventListener("click", () => openEditModal(item));
+    const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "chip-btn chip-del"; delBtn.textContent = "削除";
+    delBtn.addEventListener("click", () => { if (confirm(`「${item.title}」を削除しますか？`)) deleteDoc(doc(db, COL_NAME, item.id)); });
+    editLinks.append(editBtn, delBtn);
+    actionBar.append(mapLinks, editLinks);
+    return actionBar;
+  }
 
-    function render
+  const modal = document.getElementById("edit-modal");
+  const editTypeSelect = document.getElementById("edit-type");
+  function updateModalFields(type) {
+    document.getElementById("edit-time-row").style.display = type === "schedule" ? "flex" : "none";
+    document.getElementById("edit-day").style.display = type === "schedule" ? "block" : "none";
+    document.getElementById("edit-expense-row").style.display = type === "expense" ? "flex" : "none";
+    document.getElementById("edit-sub").style.display = type === "expense" ? "none" : "block";
+  }
+  editTypeSelect.addEventListener("change", () => updateModalFields(editTypeSelect.value));
+
+  function openEditModal(item) {
+    editingId = item.id;
+    const t = item.type || "schedule";
+    editTypeSelect.value = t;
+    updateModalFields(t);
+    document.getElementById("edit-day").value = item.day || "1日目";
+    document.getElementById("edit-start-time").value = item.startTime || item.time || "";
+    document.getElementById("edit-end-time").value = item.endTime || "";
+    document.getElementById("edit-payer").value = item.payer || "moeka";
+    document.getElementById("edit-currency").value = item.currency || "KRW";
+    document.getElementById("edit-amount").value = item.amount || "";
+    document.getElementById("edit-sub").value = item.sub || "";
+    document.getElementById("edit-title").value = item.title || "";
+    document.getElementById("edit-memo").value = item.memo || "";
+    modal.classList.add("open");
+  }
+
+  document.getElementById("close-modal").addEventListener("click", () => { modal.classList.remove("open"); editingId = null; });
+  document.getElementById("edit-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!editingId) return;
+    const t = editTypeSelect.value;
+    const updateData = {
+      type: t,
+      day: document.getElementById("edit-day").value,
+      startTime: document.getElementById("edit-start-time").value,
+      endTime: document.getElementById("edit-end-time").value,
+      sub: document.getElementById("edit-sub").value.trim(),
+      title: document.getElementById("edit-title").value.trim(),
+      memo: document.getElementById("edit-memo").value.trim()
+    };
+    if (t === "expense") {
+      updateData.payer = document.getElementById("edit-payer").value;
+      updateData.currency = document.getElementById("edit-currency").value;
+      updateData.amount = parseFloat(document.getElementById("edit-amount").value) || 0;
+    }
+    await updateDoc(doc(db, COL_NAME, editingId), updateData);
+    modal.classList.remove("open");
+    editingId = null;
+  });
+</script>
