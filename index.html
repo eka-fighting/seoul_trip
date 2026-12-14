@@ -18,7 +18,8 @@
       --gold: #a6864b;
       --gold-light: #f8f5ee;
       --gold-grad: linear-gradient(135deg, #b8985c 0%, #98783e 100%);
-      --active-gray: #52525b;
+      --active-gray-bg: #e4e4e7;
+      --active-gray-border: #d4d4d8;
       --charcoal: #27272a;
       --text-main: #27272a;
       --text-sub: #71717a;
@@ -125,8 +126,8 @@
       right: 10px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 0.65rem;
-      letter-spacing: 0.06em;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
       color: var(--text-sub);
       background: transparent;
       border: 1px solid var(--border);
@@ -135,7 +136,7 @@
       cursor: pointer;
     }
 
-    /* メイン4タブ（選択中は上品なグレー） */
+    /* メイン4タブ（小文字・選択中は薄いグレー） */
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -143,23 +144,23 @@
       margin-bottom: 14px;
     }
     .tab-btn {
-      padding: 10px 4px;
+      padding: 9px 4px;
       border-radius: 4px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 0.76rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       cursor: pointer;
       transition: all 0.18s ease;
     }
     .tab-btn.active {
-      background: var(--active-gray);
-      color: #ffffff;
-      border-color: var(--active-gray);
-      box-shadow: 0 3px 8px rgba(82, 82, 91, 0.18);
+      background: var(--active-gray-bg);
+      color: var(--charcoal);
+      border-color: var(--active-gray-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     }
 
     /* ホテル情報ボックス */
@@ -179,10 +180,10 @@
       margin-bottom: 6px;
     }
     .hotel-label {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--gold);
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
     }
     .hotel-name {
       font-size: 0.95rem;
@@ -211,7 +212,7 @@
     }
     .hotel-edit-form.open { display: flex; }
 
-    /* サブフィルター */
+    /* サブフィルター（小文字統一） */
     .sub-tabs {
       display: flex;
       gap: 6px;
@@ -222,15 +223,15 @@
     }
     .sub-tabs::-webkit-scrollbar { display: none; }
     .sub-btn {
-      padding: 6px 13px;
+      padding: 5px 13px;
       border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s;
@@ -252,10 +253,10 @@
       box-shadow: var(--shadow);
     }
     .settle-title {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--gold);
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       margin-bottom: 8px;
     }
     .settle-result-box {
@@ -336,11 +337,11 @@
       border-radius: 4px;
       padding: 9px 16px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
     }
     .primary-btn:hover { opacity: 0.92; }
 
@@ -351,15 +352,15 @@
       gap: 0;
     }
     .day-divider {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--gold);
       background: var(--gold-light);
       border: 1px solid var(--border-gold);
-      padding: 6px 12px;
+      padding: 5px 12px;
       border-radius: 4px;
       margin: 14px 0 10px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
     }
     .day-divider:first-child { margin-top: 0; }
 
@@ -548,9 +549,9 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
       padding: 3px 8px;
       border-radius: 3px;
       text-decoration: none;
@@ -601,7 +602,7 @@
       margin: 0 0 12px;
       font-size: 0.95rem;
       color: var(--charcoal);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
     .modal-actions {
       display: flex;
@@ -616,9 +617,8 @@
       border-radius: 4px;
       padding: 8px 14px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
       cursor: pointer;
     }
   </style>
@@ -626,14 +626,14 @@
 <body>
   <!-- Googleログイン画面 -->
   <div id="lock-screen" class="lock-screen">
-    <div class="lock-title">✦ SEOUL TRIP ITINERARY ✦</div>
+    <div class="lock-title">~ SEOUL TRIP ITINERARY ~</div>
     <p class="lock-desc">
       許可されたGoogleアカウントのみ閲覧・編集できます。<br>
       ※LINEから開いた場合は「Safari / Chromeで開く」を選択してください。
     </p>
     <button type="button" id="google-login-btn" class="google-btn">
       <span>G</span>
-      <span>SIGN IN WITH GOOGLE</span>
+      <span>Googleアカウントでログイン</span>
     </button>
     <div id="lock-error" class="lock-error"></div>
   </div>
@@ -641,80 +641,80 @@
   <!-- メイン画面（認証後に表示） -->
   <div id="app-container" class="container" style="display:none;">
     <header>
-      <div class="subtitle">✦ SEOUL TRIP ITINERARY ✦</div>
-      <button type="button" class="logout-btn" id="logout-btn">LOGOUT</button>
+      <div class="subtitle">~ SEOUL TRIP ITINERARY ~</div>
+      <button type="button" class="logout-btn" id="logout-btn">logout</button>
     </header>
 
-    <!-- 4タブ切り替え（英語統一） -->
+    <!-- 4タブ切り替え（小文字統一） -->
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="schedule">SCHEDULE</button>
-      <button class="tab-btn" data-tab="wishlist">WISHLIST</button>
-      <button class="tab-btn" data-tab="todo">TODO</button>
-      <button class="tab-btn" data-tab="expense">EXPENSE</button>
+      <button class="tab-btn active" data-tab="schedule">schedule</button>
+      <button class="tab-btn" data-tab="wishlist">wishlist</button>
+      <button class="tab-btn" data-tab="todo">todo</button>
+      <button class="tab-btn" data-tab="expense">expense</button>
     </nav>
 
     <!-- ホテル情報 -->
     <section id="hotel-section" class="hotel-card">
       <div class="hotel-header">
-        <span class="hotel-label">STAY</span>
-        <button type="button" class="chip-btn" id="toggle-hotel-edit">EDIT</button>
+        <span class="hotel-label">stay</span>
+        <button type="button" class="chip-btn" id="toggle-hotel-edit">edit</button>
       </div>
       <div id="hotel-display">
-        <div class="hotel-name" id="hotel-name-text">未登録（右上の「EDIT」からホテル名と住所を登録）</div>
+        <div class="hotel-name" id="hotel-name-text">未登録（右上の「edit」からホテル名と住所を登録）</div>
         <div class="hotel-addr" id="hotel-addr-text"></div>
         <div class="hotel-actions" id="hotel-map-actions" style="display:none;">
-          <button type="button" class="chip-btn" id="copy-hotel-addr">COPY ADDRESS</button>
-          <a class="chip-btn chip-naver" id="hotel-naver-link" target="_blank" rel="noopener noreferrer">NAVER MAP</a>
-          <a class="chip-btn chip-google" id="hotel-google-link" target="_blank" rel="noopener noreferrer">GOOGLE MAP</a>
+          <button type="button" class="chip-btn" id="copy-hotel-addr">copy address</button>
+          <a class="chip-btn chip-naver" id="hotel-naver-link" target="_blank" rel="noopener noreferrer">naver map</a>
+          <a class="chip-btn chip-google" id="hotel-google-link" target="_blank" rel="noopener noreferrer">google map</a>
         </div>
       </div>
       <form id="hotel-form" class="hotel-edit-form">
         <input type="text" id="in-hotel-name" placeholder="ホテル名（例：相鉄ホテルズ ザ・スプラジール ソウル明洞）">
         <input type="text" id="in-hotel-addr" placeholder="住所（韓国語または英語・日本語）">
         <div class="row" style="justify-content:flex-end;">
-          <button type="button" class="cancel-btn" id="cancel-hotel-edit">CLOSE</button>
-          <button type="submit" class="primary-btn">SAVE</button>
+          <button type="button" class="cancel-btn" id="cancel-hotel-edit">閉じる</button>
+          <button type="submit" class="primary-btn">保存</button>
         </div>
       </form>
     </section>
 
-    <!-- 旅程表用：日程フィルター -->
+    <!-- 旅程表用：日程フィルター（小文字統一） -->
     <div id="day-filter-bar" class="sub-tabs">
-      <button class="sub-btn active" data-day="ALL">ALL</button>
-      <button class="sub-btn" data-day="1日目">DAY 1</button>
-      <button class="sub-btn" data-day="2日目">DAY 2</button>
-      <button class="sub-btn" data-day="3日目">DAY 3</button>
-      <button class="sub-btn" data-day="4日目">DAY 4</button>
+      <button class="sub-btn active" data-day="ALL">all</button>
+      <button class="sub-btn" data-day="1日目">day 1</button>
+      <button class="sub-btn" data-day="2日目">day 2</button>
+      <button class="sub-btn" data-day="3日目">day 3</button>
+      <button class="sub-btn" data-day="4日目">day 4</button>
     </div>
 
-    <!-- TODO用：完了/未完了フィルター -->
+    <!-- todo用：完了/未完了フィルター（小文字統一） -->
     <div id="todo-filter-bar" class="sub-tabs" style="display:none;">
-      <button class="sub-btn active" data-todostatus="ALL">ALL</button>
-      <button class="sub-btn" data-todostatus="UNDONE">PENDING</button>
-      <button class="sub-btn" data-todostatus="DONE">DONE</button>
+      <button class="sub-btn active" data-todostatus="ALL">all</button>
+      <button class="sub-btn" data-todostatus="UNDONE">pending</button>
+      <button class="sub-btn" data-todostatus="DONE">done</button>
     </div>
 
     <!-- 精算タブ用サマリー -->
     <section id="settle-summary" class="settle-summary" style="display:none;">
-      <div class="settle-title">SETTLEMENT</div>
+      <div class="settle-title">settlement</div>
       <div id="settle-result" class="settle-result-box"></div>
     </section>
 
-    <!-- 追加フォーム -->
+    <!-- 追加フォーム（プルダウンは日本語表記） -->
     <section class="card-box">
       <form id="add-form" class="form-grid">
         <div class="row" id="schedule-fields">
           <select id="in-day">
-            <option value="1日目">DAY 1</option>
-            <option value="2日目">DAY 2</option>
-            <option value="3日目">DAY 3</option>
-            <option value="4日目">DAY 4</option>
+            <option value="1日目">1日目</option>
+            <option value="2日目">2日目</option>
+            <option value="3日目">3日目</option>
+            <option value="4日目">4日目</option>
           </select>
           <select id="in-cat">
-            <option value="CAFE / FOOD">CAFE / FOOD</option>
-            <option value="SHOPPING">SHOPPING</option>
-            <option value="SPOT / EVENT">SPOT / EVENT</option>
-            <option value="MOVE / HOTEL">MOVE / HOTEL</option>
+            <option value="カフェ・グルメ">カフェ・グルメ</option>
+            <option value="ショッピング">ショッピング</option>
+            <option value="推し活・観光">推し活・観光</option>
+            <option value="移動・ホテル">移動・ホテル</option>
           </select>
         </div>
         <div class="row" id="schedule-time-fields">
@@ -725,17 +725,17 @@
 
         <div class="row" id="wishlist-fields" style="display:none;">
           <select id="in-wish-cat">
-            <option value="CAFE / FOOD">CAFE / FOOD</option>
-            <option value="SHOPPING">SHOPPING</option>
-            <option value="BEAUTY">BEAUTY</option>
-            <option value="SPOT">SPOT</option>
+            <option value="カフェ・グルメ">カフェ・グルメ</option>
+            <option value="ショッピング">ショッピング</option>
+            <option value="美容・サロン">美容・サロン</option>
+            <option value="推し活・スポット">推し活・スポット</option>
           </select>
           <input type="text" id="in-area" placeholder="エリア（例：聖水 / 漢南洞）">
         </div>
 
         <div class="row" id="todo-fields" style="display:none;">
           <select id="in-assignee">
-            <option value="ALL">ALL（共通）</option>
+            <option value="共通">共通</option>
             <option value="moeka">moeka</option>
             <option value="yu">yu</option>
           </select>
@@ -744,12 +744,12 @@
 
         <div class="row" id="expense-fields" style="display:none;">
           <select id="in-payer">
-            <option value="moeka">PAID: moeka</option>
-            <option value="yu">PAID: yu</option>
+            <option value="moeka">支払：moeka</option>
+            <option value="yu">支払：yu</option>
           </select>
           <select id="in-currency">
-            <option value="KRW">KRW (₩)</option>
-            <option value="JPY">JPY (¥)</option>
+            <option value="KRW">KRW (ウォン)</option>
+            <option value="JPY">JPY (円)</option>
           </select>
           <input type="number" id="in-amount" placeholder="金額" min="0" step="any">
         </div>
@@ -759,7 +759,7 @@
         </div>
         <div class="row">
           <input type="text" id="in-memo" placeholder="メモ・URLなど（任意）">
-          <button type="submit" class="primary-btn">＋ ADD</button>
+          <button type="submit" class="primary-btn">＋ 追加</button>
         </div>
       </form>
     </section>
@@ -768,23 +768,23 @@
     <ul id="item-list" class="item-list" style="display:none;"></ul>
   </div>
 
-  <!-- 編集モーダル -->
+  <!-- 編集モーダル（プルダウンは日本語表記） -->
   <div id="edit-modal" class="modal-backdrop">
     <div class="modal">
-      <h2>EDIT ITEM</h2>
+      <h2>内容を編集</h2>
       <form id="edit-form" class="form-grid">
         <div class="row">
           <select id="edit-type">
-            <option value="schedule">SCHEDULE</option>
-            <option value="wishlist">WISHLIST</option>
-            <option value="todo">TODO</option>
-            <option value="expense">EXPENSE</option>
+            <option value="schedule">schedule（旅程表）</option>
+            <option value="wishlist">wishlist（行きたい）</option>
+            <option value="todo">todo（出発前ToDo）</option>
+            <option value="expense">expense（精算）</option>
           </select>
           <select id="edit-day">
-            <option value="1日目">DAY 1</option>
-            <option value="2日目">DAY 2</option>
-            <option value="3日目">DAY 3</option>
-            <option value="4日目">DAY 4</option>
+            <option value="1日目">1日目</option>
+            <option value="2日目">2日目</option>
+            <option value="3日目">3日目</option>
+            <option value="4日目">4日目</option>
           </select>
         </div>
 
@@ -796,23 +796,23 @@
 
         <div class="row" id="edit-expense-row" style="display:none;">
           <select id="edit-payer">
-            <option value="moeka">PAID: moeka</option>
-            <option value="yu">PAID: yu</option>
+            <option value="moeka">支払：moeka</option>
+            <option value="yu">支払：yu</option>
           </select>
           <select id="edit-currency">
-            <option value="KRW">KRW (₩)</option>
-            <option value="JPY">JPY (¥)</option>
+            <option value="KRW">KRW (ウォン)</option>
+            <option value="JPY">JPY (円)</option>
           </select>
           <input type="number" id="edit-amount" placeholder="金額" min="0" step="any">
         </div>
 
-        <input type="text" id="edit-sub" placeholder="カテゴリ / エリア / 担当（ALL・moeka・yu）">
+        <input type="text" id="edit-sub" placeholder="カテゴリ / エリア / 担当（共通・moeka・yu）">
         <input type="text" id="edit-title" required placeholder="タイトル・場所名">
         <textarea id="edit-memo" rows="3" placeholder="メモ・URLなど"></textarea>
 
         <div class="modal-actions">
-          <button type="button" class="cancel-btn" id="close-modal">CANCEL</button>
-          <button type="submit" class="primary-btn">SAVE</button>
+          <button type="button" class="cancel-btn" id="close-modal">キャンセル</button>
+          <button type="submit" class="primary-btn">保存する</button>
         </div>
       </form>
     </div>
@@ -863,12 +863,11 @@
     const itemsCol = collection(db, COL_NAME);
     const hotelDocRef = doc(db, COL_NAME, "_hotel_info_");
 
-    // 内部データ（1日目〜4日目）と画面表示（DAY 1〜DAY 4）の変換マップ
     const DAY_LABELS = {
-      "1日目": "DAY 1",
-      "2日目": "DAY 2",
-      "3日目": "DAY 3",
-      "4日目": "DAY 4"
+      "1日目": "day 1",
+      "2日目": "day 2",
+      "3日目": "day 3",
+      "4日目": "day 4"
     };
 
     getRedirectResult(auth).catch((err) => {
@@ -953,7 +952,7 @@
         document.getElementById("hotel-naver-link").href = `https://map.naver.com/p/search/${q}`;
         document.getElementById("hotel-google-link").href = `https://www.google.com/maps/search/?api=1&query=${q}`;
       } else {
-        nameEl.textContent = "未登録（右上の「EDIT」からホテル名と住所を登録）";
+        nameEl.textContent = "未登録（右上の「edit」からホテル名と住所を登録）";
         addrEl.textContent = "";
         actionsEl.style.display = "none";
       }
@@ -985,8 +984,8 @@
       if (!text) return;
       await navigator.clipboard.writeText(text);
       const btn = document.getElementById("copy-hotel-addr");
-      btn.textContent = "COPIED";
-      setTimeout(() => { btn.textContent = "COPY ADDRESS"; }, 1500);
+      btn.textContent = "copied";
+      setTimeout(() => { btn.textContent = "copy address"; }, 1500);
     });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1062,7 +1061,7 @@
         payload.day = "1日目";
         const who = document.getElementById("in-assignee").value;
         const dl = document.getElementById("in-deadline").value.trim();
-        payload.sub = dl ? `${who} (${dl})` : who;
+        payload.sub = dl ? `${who}（期限: ${dl}）` : who;
       } else if (currentTab === "expense") {
         const amt = parseFloat(document.getElementById("in-amount").value);
         if (isNaN(amt) || amt <= 0) { alert("金額を入力してください"); return; }
@@ -1117,16 +1116,16 @@
         const rightText = document.createElement("span");
         rightText.className = "settle-amount";
 
-        if (diff === 0) { leftText.textContent = `${curr}：SETTLED`; rightText.textContent = `${unit}0`; }
-        else if (moekaPaid > yuPaid) { leftText.textContent = `yu → moeka`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
-        else { leftText.textContent = `moeka → yu`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+        if (diff === 0) { leftText.textContent = `${curr}：精算完了（差額なし）`; rightText.textContent = `${unit}0`; }
+        else if (moekaPaid > yuPaid) { leftText.textContent = `yu → moeka へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+        else { leftText.textContent = `moeka → yu へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
 
         line.append(leftText, rightText);
         box.appendChild(line);
 
         const sub = document.createElement("div");
         sub.className = "settle-sub";
-        sub.textContent = `TOTAL ${unit}${total.toLocaleString()}（moeka: ${unit}${moekaPaid.toLocaleString()} / yu: ${unit}${yuPaid.toLocaleString()}）`;
+        sub.textContent = `${curr}合計 ${unit}${total.toLocaleString()}（moeka立替: ${unit}${moekaPaid.toLocaleString()} / yu立替: ${unit}${yuPaid.toLocaleString()}）`;
         box.appendChild(sub);
       });
       if (!hasAny) {
@@ -1154,7 +1153,7 @@
       if (items.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-state";
-        empty.textContent = "NO SCHEDULE YET";
+        empty.textContent = "no schedule yet";
         scheduleContainer.appendChild(empty);
         return;
       }
@@ -1219,7 +1218,7 @@
       if (items.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-state";
-        empty.textContent = "NO ITEMS YET";
+        empty.textContent = "no items yet";
         listEl.appendChild(empty);
         return;
       }
@@ -1238,7 +1237,7 @@
         const badges = document.createElement("div"); badges.className = "badge-group";
         if (currentTab === "expense") {
           const payerBadge = document.createElement("span"); payerBadge.className = "badge badge-gold";
-          payerBadge.textContent = `PAID: ${item.payer || "moeka"}`;
+          payerBadge.textContent = `支払: ${item.payer || "moeka"}`;
           badges.appendChild(payerBadge);
           const priceEl = document.createElement("span"); priceEl.className = "price-tag";
           const unit = (item.currency || "KRW") === "KRW" ? "₩" : "¥";
@@ -1271,16 +1270,16 @@
         const qText = encodeURIComponent(item.title);
         const naverA = document.createElement("a"); naverA.className = "chip-btn chip-naver";
         naverA.href = `https://map.naver.com/p/search/${qText}`; naverA.target = "_blank"; naverA.rel = "noopener noreferrer";
-        naverA.textContent = "NAVER MAP";
+        naverA.textContent = "naver map";
         const googleA = document.createElement("a"); googleA.className = "chip-btn chip-google";
         googleA.href = `https://www.google.com/maps/search/?api=1&query=${qText}`; googleA.target = "_blank"; googleA.rel = "noopener noreferrer";
-        googleA.textContent = "GOOGLE MAP";
+        googleA.textContent = "google map";
         mapLinks.append(naverA, googleA);
       }
       const editLinks = document.createElement("div"); editLinks.className = "edit-links";
-      const editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "chip-btn"; editBtn.textContent = "EDIT";
+      const editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "chip-btn"; editBtn.textContent = "edit";
       editBtn.addEventListener("click", () => openEditModal(item));
-      const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "chip-btn chip-del"; delBtn.textContent = "DELETE";
+      const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "chip-btn chip-del"; delBtn.textContent = "delete";
       delBtn.addEventListener("click", () => { if (confirm(`「${item.title}」を削除しますか？`)) deleteDoc(doc(db, COL_NAME, item.id)); });
       editLinks.append(editBtn, delBtn);
       actionBar.append(mapLinks, editLinks);
