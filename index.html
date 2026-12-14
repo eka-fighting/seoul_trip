@@ -813,7 +813,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+      getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc,
@@ -866,12 +866,12 @@
 
     // Googleログインボタン
     document.getElementById("google-login-btn").addEventListener("click", async () => {
-      lockError.style.display = "none";
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        showLockError("ログインに失敗しました（" + err.code + "）。LINE内ブラウザの場合はSafariまたはChromeで開き直してください。");
-      }
+    lockError.style.display = "none";
+    try {
+      await signInWithRedirect(auth, provider);
+    } catch (err) {
+      showLockError("ログインに失敗しました（" + err.code + "）");
+    }
     });
 
     // ログアウトボタン
