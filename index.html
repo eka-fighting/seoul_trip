@@ -640,7 +640,7 @@
       border-color: #e4c6c5;
       box-shadow: inset 0 1px 0 #fff;
     }
-    /* 履歴リスト側の金額表示（くっきり読みやすく調整） */
+    /* 履歴リスト側の金額表示 */
     .price-tag {
       font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 1.06rem;
@@ -1099,7 +1099,7 @@
       <button class="sub-btn" data-todostatus="DONE">完了</button>
     </div>
 
-    <!-- 精算タブ用サマリー（見出しなし・くっきり表示） -->
+    <!-- 精算タブ用サマリー -->
     <section id="settle-summary" class="settle-summary" style="display:none;">
       <div id="settle-result" class="settle-result-box"></div>
     </section>
@@ -1149,7 +1149,7 @@
         <div class="row" id="expense-fields" style="display:none;">
           <select id="in-payer">
             <option value="moeka">支払：moeka</option>
-            <option value="yu">支払：yu</option>
+            <option value="A">支払：A</option>
           </select>
           <select id="in-currency">
             <option value="KRW">KRW (ウォン)</option>
@@ -1201,7 +1201,7 @@
         <div class="row" id="edit-expense-row" style="display:none;">
           <select id="edit-payer">
             <option value="moeka">支払：moeka</option>
-            <option value="yu">支払：yu</option>
+            <option value="A">支払：A</option>
           </select>
           <select id="edit-currency">
             <option value="KRW">KRW (ウォン)</option>
@@ -1508,8 +1508,8 @@
         if (list.length === 0) return;
         hasAny = true;
         const moekaPaid = list.filter(e => e.payer === "moeka").reduce((s, e) => s + Number(e.amount || 0), 0);
-        const yuPaid = list.filter(e => e.payer === "yu").reduce((s, e) => s + Number(e.amount || 0), 0);
-        const total = moekaPaid + yuPaid;
+        const aPaid = list.filter(e => e.payer === "A" || e.payer === "yu").reduce((s, e) => s + Number(e.amount || 0), 0);
+        const total = moekaPaid + aPaid;
         const diff = Math.round(Math.abs(moekaPaid - total / 2));
         const unit = curr === "KRW" ? "₩" : "¥";
 
@@ -1520,15 +1520,15 @@
         rightText.className = "settle-amount";
 
         if (diff === 0) { leftText.textContent = `${curr}：精算完了（差額なし）`; rightText.textContent = `${unit}0`; }
-        else if (moekaPaid > yuPaid) { leftText.textContent = `yu → moeka へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
-        else { leftText.textContent = `moeka → yu へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+        else if (moekaPaid > aPaid) { leftText.textContent = `A → moeka へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+        else { leftText.textContent = `moeka → A へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
 
         line.append(leftText, rightText);
         box.appendChild(line);
 
         const sub = document.createElement("div");
         sub.className = "settle-sub";
-        sub.textContent = `${curr}合計 ${unit}${total.toLocaleString()}（moeka立替: ${unit}${moekaPaid.toLocaleString()} / yu立替: ${unit}${yuPaid.toLocaleString()}）`;
+        sub.textContent = `${curr}合計 ${unit}${total.toLocaleString()}（moeka立替: ${unit}${moekaPaid.toLocaleString()} / A立替: ${unit}${aPaid.toLocaleString()}）`;
         box.appendChild(sub);
       });
       if (!hasAny) {
@@ -1640,7 +1640,8 @@
         const badges = document.createElement("div"); badges.className = "badge-group";
         if (currentTab === "expense") {
           const payerBadge = document.createElement("span"); payerBadge.className = "badge badge-gold";
-          payerBadge.textContent = `支払: ${item.payer || "moeka"}`;
+          const displayPayer = item.payer === "yu" ? "A" : (item.payer || "moeka");
+          payerBadge.textContent = `支払: ${displayPayer}`;
           badges.appendChild(payerBadge);
           const priceEl = document.createElement("span"); priceEl.className = "price-tag";
           const unit = (item.currency || "KRW") === "KRW" ? "₩" : "¥";
@@ -1707,7 +1708,7 @@
       document.getElementById("edit-day").value = item.day || "1日目";
       document.getElementById("edit-start-time").value = item.startTime || item.time || "";
       document.getElementById("edit-end-time").value = item.endTime || "";
-      document.getElementById("edit-payer").value = item.payer || "moeka";
+      document.getElementById("edit-payer").value = item.payer === "yu" ? "A" : (item.payer || "moeka");
       document.getElementById("edit-currency").value = item.currency || "KRW";
       document.getElementById("edit-amount").value = item.amount || "";
       document.getElementById("edit-sub").value = item.sub || "";
