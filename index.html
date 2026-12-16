@@ -19,14 +19,14 @@
       --border-rose: #e3c9c8;
       --border-gold: #e7cfcc;
       --rose: #b87c82;
-      --rose-deep: #965d65;
+      --rose-deep: #8c4f58;
       --rose-soft: #f9eff0;
       --rose-grad: linear-gradient(135deg, #d19699 0%, #b3737a 100%);
       --gold: #c48a8b;
       --gold-light: #faf1f0;
       --charcoal: #2e2a2c;
       --text-main: #2e2a2c;
-      --text-sub: #7a7174;
+      --text-sub: #6e6568;
       --shadow: 0 8px 24px rgba(54, 38, 42, 0.06), 0 1px 2px rgba(54, 38, 42, 0.04);
       --shadow-lift: 0 12px 28px rgba(54, 38, 42, 0.10), 0 2px 4px rgba(54, 38, 42, 0.05);
       --radius: 18px;
@@ -81,13 +81,6 @@
       height: 4px;
       background: linear-gradient(90deg, var(--rose), var(--gold));
       border-radius: 0 0 6px 6px;
-    }
-    .lock-ornament {
-      font-size: 0.62rem;
-      letter-spacing: 0.5em;
-      padding-left: 0.5em;
-      color: var(--gold);
-      margin-bottom: 8px;
     }
     .lock-title {
       font-family: 'Cormorant Garamond', serif;
@@ -173,13 +166,6 @@
       border-radius: 0 0 6px 6px;
       background: linear-gradient(90deg, var(--rose), var(--gold));
     }
-    .header-deco {
-      font-size: 0.6rem;
-      letter-spacing: 0.5em;
-      padding-left: 0.5em;
-      color: var(--gold);
-      margin-bottom: 4px;
-    }
     .subtitle {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
@@ -189,12 +175,6 @@
       color: var(--rose-deep);
       margin: 0;
       line-height: 1.3;
-    }
-    .header-tagline {
-      margin-top: 5px;
-      font-size: 0.66rem;
-      color: var(--text-sub);
-      letter-spacing: 0.24em;
     }
     .logout-btn {
       position: absolute;
@@ -248,9 +228,9 @@
     }
     .tab-btn:hover { color: var(--rose-deep); background: var(--rose-soft); }
     .tab-btn.active {
-      background: linear-gradient(135deg, #f3eced 0%, #faeff0 100%);
+      background: linear-gradient(135deg, #f4e8e8 0%, #fcf4f4 50%, #f1e1e1 100%);
       color: var(--rose-deep);
-      box-shadow: inset 0 0 0 1px var(--border-gold), 0 2px 6px rgba(150, 93, 101, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(208, 150, 152, 0.45), 0 2px 8px rgba(179, 115, 122, 0.14);
     }
 
     /* ホテル情報ボックス */
@@ -329,7 +309,7 @@
       padding: 4px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--text-sub);
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
@@ -346,13 +326,21 @@
       color: var(--rose-deep);
       border-color: var(--rose);
     }
+    /* todoフィルター（日本語表記）用のフォント調整 */
+    #todo-filter-bar .sub-btn {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-style: normal;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 5px 14px;
+    }
 
-    /* 精算サマリーカード */
+    /* 精算サマリーカード（視認性を高めたデザイン） */
     .settle-summary {
-      background: linear-gradient(170deg, #ffffff 0%, #fcf9fa 100%);
-      border: 1px solid var(--border-gold);
+      background: #ffffff;
+      border: 1.5px solid var(--border-rose);
       border-radius: var(--radius);
-      padding: 15px 16px;
+      padding: 16px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
       position: relative;
@@ -364,17 +352,8 @@
       left: 0;
       right: 0;
       top: 0;
-      height: 3px;
+      height: 3.5px;
       background: linear-gradient(90deg, var(--rose), var(--gold));
-    }
-    .settle-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: 1.02rem;
-      color: var(--rose);
-      letter-spacing: 0.12em;
-      margin-bottom: 9px;
     }
     .settle-result-box {
       display: flex;
@@ -382,11 +361,11 @@
       gap: 8px;
     }
     .settle-line {
-      background: linear-gradient(135deg, #f8f5f6 0%, #faefef 100%);
-      border: 1px solid var(--border-rose);
+      background: #fdf6f6;
+      border: 1px solid #e6c6c6;
       border-radius: 14px;
-      padding: 11px 13px;
-      font-size: 0.86rem;
+      padding: 12px 14px;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--charcoal);
       display: flex;
@@ -396,15 +375,17 @@
       gap: 6px;
     }
     .settle-amount {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.22rem;
-      font-weight: 600;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       letter-spacing: 0.02em;
-      color: var(--rose-deep);
+      color: #7d4049;
     }
     .settle-sub {
-      font-size: 0.74rem;
-      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #5c5356;
       margin-top: 2px;
       line-height: 1.6;
     }
@@ -485,24 +466,30 @@
     .day-divider {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      gap: 12px;
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
       font-size: 1rem;
       font-weight: 600;
       color: var(--rose-deep);
-      background: linear-gradient(90deg, #f3efef 0%, #f8ecec 100%);
-      border: 1px solid var(--border-rose);
-      padding: 6px 16px;
-      border-radius: 999px;
-      margin: 16px 0 12px;
+      padding: 4px 0;
+      margin: 18px 0 10px;
       letter-spacing: 0.12em;
     }
     .day-divider::before {
-      content: "✦";
-      font-style: normal;
-      font-size: 0.66rem;
-      color: var(--gold);
+      content: "";
+      flex: 1;
+      max-width: 130px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #cf9294 65%, #b3737a);
+    }
+    .day-divider::after {
+      content: "";
+      flex: 1;
+      max-width: 130px;
+      height: 1px;
+      background: linear-gradient(90deg, #b3737a, #cf9294 35%, transparent);
     }
     .day-divider:first-child { margin-top: 0; }
 
@@ -541,9 +528,9 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #fff;
-      border: 2px solid var(--rose);
-      box-shadow: 0 0 0 3px rgba(196, 138, 139, 0.16);
+      background: radial-gradient(circle at 35% 30%, #fff8f8 0 18%, #dfa7a6 50%, #b3737a 100%);
+      border: 2px solid #cf9294;
+      box-shadow: 0 0 0 3px rgba(208, 150, 152, 0.18), 0 0 10px rgba(208, 150, 152, 0.35);
       margin-top: 16px;
       z-index: 1;
     }
@@ -558,7 +545,7 @@
       flex: 1;
       min-width: 0;
       background: #ffffff;
-      border: 1px solid var(--border);
+      border: 1px solid #eae0e1;
       border-radius: 16px;
       padding: 12px 14px;
       margin-bottom: 12px;
@@ -578,7 +565,7 @@
     }
     .item-card {
       background: #ffffff;
-      border: 1px solid var(--border);
+      border: 1px solid #eae0e1;
       border-radius: 16px;
       padding: 13px 15px;
       box-shadow: var(--shadow);
@@ -608,8 +595,9 @@
       transition: all 0.15s;
     }
     input[type="checkbox"]:checked {
-      background: var(--rose-grad);
+      background: linear-gradient(135deg, #dca4a3, #b3737a);
       border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 6px rgba(179, 115, 122, 0.28);
     }
     input[type="checkbox"]:checked::after {
       content: "✓";
@@ -647,15 +635,17 @@
       border: 1px solid var(--border);
     }
     .badge-gold {
-      background: var(--gold-light);
+      background: linear-gradient(135deg, #fcf4f4 0%, #f6e4e4 100%);
       color: var(--rose-deep);
-      border-color: var(--border-gold);
+      border-color: #e4c6c5;
+      box-shadow: inset 0 1px 0 #fff;
     }
+    /* 履歴リスト側の金額表示（くっきり読みやすく調整） */
     .price-tag {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: var(--charcoal);
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #7d4049;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.02em;
     }
@@ -731,6 +721,14 @@
       background: rgba(255, 255, 255, 0.78);
       border-radius: 16px;
       border: 1px dashed var(--border-rose);
+    }
+    .empty-state::before {
+      content: "\2727";
+      display: block;
+      font-size: 1rem;
+      color: #cf9294;
+      margin-bottom: 6px;
+      letter-spacing: 0;
     }
 
     /* 編集モーダル */
@@ -818,7 +816,6 @@
     @media (max-width: 480px) {
       body { padding: 16px 10px 76px; }
       .subtitle { font-size: 1.3rem; letter-spacing: 0.12em; }
-      .header-tagline { font-size: 0.6rem; letter-spacing: 0.18em; }
       .logout-btn { right: 8px; padding: 3px 9px; font-size: 0.8rem; }
       .tab-btn { font-size: 0.94rem; }
       .tl-row { gap: 8px; }
@@ -908,11 +905,6 @@
     .tabs {
       box-shadow: 0 8px 24px rgba(54, 38, 42, 0.06), inset 0 1px 0 #fff, 0 0 0 1px rgba(208, 150, 152, 0.14);
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #f4e8e8 0%, #fcf4f4 50%, #f1e1e1 100%);
-      color: #8e545d;
-      box-shadow: inset 0 0 0 1px rgba(208, 150, 152, 0.45), 0 2px 8px rgba(179, 115, 122, 0.14);
-    }
 
     .primary-btn {
       background: linear-gradient(135deg, #dfa7a6 0%, #c8878b 45%, #a86870 100%);
@@ -940,48 +932,6 @@
     .card-box, .tl-card, .item-card {
       box-shadow: 0 8px 22px rgba(54, 38, 42, 0.055), 0 1px 2px rgba(54, 38, 42, 0.04), inset 0 1px 0 #fff;
     }
-    .tl-card, .item-card { border-color: #eae0e1; }
-
-    .day-divider {
-      background: linear-gradient(90deg, #f6ecec 0%, #fcf5f5 45%, #f7eceb 100%);
-      border-color: #e3c6c5;
-      color: #8e545d;
-      box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(179, 115, 122, 0.08);
-    }
-
-    .tl-dot {
-      background: radial-gradient(circle at 35% 30%, #fff8f8 0 18%, #dfa7a6 50%, #b3737a 100%);
-      border-color: #cf9294;
-      box-shadow: 0 0 0 3px rgba(208, 150, 152, 0.18), 0 0 10px rgba(208, 150, 152, 0.35);
-    }
-
-    .badge-gold {
-      background: linear-gradient(135deg, #fcf4f4 0%, #f6e4e4 100%);
-      color: #8e545d;
-      border-color: #e4c6c5;
-      box-shadow: inset 0 1px 0 #fff;
-    }
-    .price-tag, .settle-amount {
-      background: linear-gradient(135deg, #9e616a 0%, #dfaba9 45%, #9e616a 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
-
-    input[type="checkbox"]:checked {
-      background: linear-gradient(135deg, #dca4a3, #b3737a);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 6px rgba(179, 115, 122, 0.28);
-    }
-
-    .empty-state::before {
-      content: "\2727";
-      display: block;
-      font-size: 1rem;
-      color: #cf9294;
-      margin-bottom: 6px;
-      letter-spacing: 0;
-    }
 
     .google-btn {
       box-shadow: 0 2px 12px rgba(179, 115, 122, 0.12), inset 0 1px 0 #fff;
@@ -994,7 +944,7 @@
     /* ===== Art Nouveau antique layer (Rose-Gold) ===== */
     .art-emblem { display: block; width: 200px; max-width: 72%; height: auto; margin: 0 auto 6px; color: #c98a8e; filter: drop-shadow(0 1px 3px rgba(196, 138, 139, 0.25)); }
     .art-cameo { display: block; width: 78px; height: 78px; margin: 0 auto 12px; color: #c48589; filter: drop-shadow(0 2px 6px rgba(196, 138, 139, 0.22)); }
-    .art-flourish { display: block; width: 170px; max-width: 62%; height: auto; margin: 9px auto 0; color: #cf9598; opacity: .9; }
+    .art-flourish { display: block; width: 170px; max-width: 62%; height: auto; margin: 11px auto 0; color: #cf9598; opacity: .9; }
 
     header {
       background:
@@ -1005,31 +955,6 @@
       background:
         repeating-radial-gradient(circle at 50% 2%, rgba(208, 150, 152, 0.09) 0 1px, transparent 1px 15px),
         linear-gradient(180deg, #ffffff 0%, #fcf9fa 100%);
-    }
-
-    .day-divider {
-      justify-content: center;
-      gap: 12px;
-      background: none;
-      border: none;
-      box-shadow: none;
-      border-radius: 0;
-      padding: 4px 0;
-      margin: 18px 0 10px;
-    }
-    .day-divider::before {
-      content: "";
-      flex: 1;
-      max-width: 130px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #cf9294 65%, #b3737a);
-    }
-    .day-divider::after {
-      content: "";
-      flex: 1;
-      max-width: 130px;
-      height: 1px;
-      background: linear-gradient(90deg, #b3737a, #cf9294 35%, transparent);
     }
 
     .card-box, .tl-card { position: relative; }
@@ -1111,7 +1036,6 @@
       <span class="sparkle sparkle-c" aria-hidden="true">✦</span>
       <span class="sparkle sparkle-d" aria-hidden="true">✧</span>
       <div class="subtitle">~ SEOUL TRIP ITINERARY ~</div>
-      <div class="header-tagline">with my favorite people</div>
       <svg class="art-flourish" viewBox="0 0 200 14" aria-hidden="true">
         <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">
           <path d="M6 7 H76"/>
@@ -1168,16 +1092,15 @@
       <button class="sub-btn" data-day="4日目">day 4</button>
     </div>
 
-    <!-- todo用：完了/未完了フィルター -->
+    <!-- todo用：完了/未完了フィルター（日本語表記） -->
     <div id="todo-filter-bar" class="sub-tabs" style="display:none;">
-      <button class="sub-btn active" data-todostatus="ALL">all</button>
-      <button class="sub-btn" data-todostatus="UNDONE">pending</button>
-      <button class="sub-btn" data-todostatus="DONE">done</button>
+      <button class="sub-btn active" data-todostatus="ALL">すべて</button>
+      <button class="sub-btn" data-todostatus="UNDONE">未完了</button>
+      <button class="sub-btn" data-todostatus="DONE">完了</button>
     </div>
 
-    <!-- 精算タブ用サマリー -->
+    <!-- 精算タブ用サマリー（見出しなし・くっきり表示） -->
     <section id="settle-summary" class="settle-summary" style="display:none;">
-      <div class="settle-title">settlement</div>
       <div id="settle-result" class="settle-result-box"></div>
     </section>
 
@@ -1186,10 +1109,10 @@
       <form id="add-form" class="form-grid">
         <div class="row" id="schedule-fields">
           <select id="in-day">
-            <option value="1日目">1日目</option>
-            <option value="2日目">2日目</option>
-            <option value="3日目">3日目</option>
-            <option value="4日目">4日目</option>
+            <option value="1日目">day 1</option>
+            <option value="2日目">day 2</option>
+            <option value="3日目">day 3</option>
+            <option value="4日目">day 4</option>
           </select>
           <select id="in-cat">
             <option value="カフェ・グルメ">カフェ・グルメ</option>
@@ -1262,10 +1185,10 @@
             <option value="expense">expense（精算）</option>
           </select>
           <select id="edit-day">
-            <option value="1日目">1日目</option>
-            <option value="2日目">2日目</option>
-            <option value="3日目">3日目</option>
-            <option value="4日目">4日目</option>
+            <option value="1日目">day 1</option>
+            <option value="2日目">day 2</option>
+            <option value="3日目">day 3</option>
+            <option value="4日目">day 4</option>
           </select>
         </div>
 
