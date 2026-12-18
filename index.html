@@ -11,16 +11,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
+        :root {
       --bg-page: #f2f0ef;
       --surface: #f7f5f4;
       --surface-white: #ffffff;
-      --line-dark: #232021;
+      --line-dark: #464243;   /* 変更前: #232021（枠線・区切り線・アクティブなサブタブ） */
       --line-light: #d5d0cf;
       --pink: #c86588;
       --pink-deep: #ad4d70;
       --pink-soft: #f5e2e8;
-      --text-main: #1f1c1d;
+      --text-main: #3f3b3c;   /* 変更前: #1f1c1d（見出し・本文・ボタン文字） */
       --text-sub: #696264;
       --danger: #b4414e;
     }
@@ -571,7 +571,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(31, 28, 29, 0.5);
+      background: rgba(63, 59, 60, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
