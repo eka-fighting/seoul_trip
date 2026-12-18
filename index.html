@@ -11,17 +11,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-        :root {
+    :root {
       --bg-page: #f2f0ef;
       --surface: #f7f5f4;
       --surface-white: #ffffff;
-      --line-dark: #464243;   /* 変更前: #232021（枠線・区切り線・アクティブなサブタブ） */
+      --line-dark: #5e595b;
       --line-light: #d5d0cf;
       --pink: #c86588;
       --pink-deep: #ad4d70;
       --pink-soft: #f5e2e8;
-      --text-main: #3f3b3c;   /* 変更前: #1f1c1d（見出し・本文・ボタン文字） */
-      --text-sub: #696264;
+      --text-main: #555052;
+      --text-sub: #7a7375;
       --danger: #b4414e;
     }
 
@@ -210,6 +210,19 @@
       word-break: break-all;
       line-height: 1.55;
     }
+    .hotel-memo {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 6px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hotel-memo a {
+      color: var(--pink-deep);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
     .hotel-actions {
       display: flex;
       flex-wrap: wrap;
@@ -232,10 +245,11 @@
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 4px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       scrollbar-width: none;
     }
     .sub-tabs::-webkit-scrollbar { display: none; }
+    .sub-tabs.last-filter { margin-bottom: 14px; }
     .sub-btn {
       padding: 6px 14px;
       border-radius: 0;
@@ -331,7 +345,7 @@
       outline: none;
       transition: border-color 0.15s, background 0.15s;
     }
-    input::placeholder, textarea::placeholder { color: #9a9294; }
+    input::placeholder, textarea::placeholder { color: #a19a9c; }
     input:focus, select:focus, textarea:focus {
       border-color: var(--pink);
       box-shadow: inset 0 0 0 1px var(--pink);
@@ -571,7 +585,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(63, 59, 60, 0.45);
+      background: rgba(85, 80, 82, 0.38);
       display: none;
       align-items: center;
       justify-content: center;
@@ -671,6 +685,7 @@
       <div id="hotel-display">
         <div class="hotel-name" id="hotel-name-text">未登録（右上の「edit」からホテル名と住所を登録）</div>
         <div class="hotel-addr" id="hotel-addr-text"></div>
+        <div class="hotel-memo" id="hotel-memo-text" style="display:none;"></div>
         <div class="hotel-actions" id="hotel-map-actions" style="display:none;">
           <button type="button" class="chip-btn" id="copy-hotel-addr">copy address</button>
           <a class="chip-btn chip-naver" id="hotel-naver-link" target="_blank" rel="noopener noreferrer">naver map</a>
@@ -680,6 +695,7 @@
       <form id="hotel-form" class="hotel-edit-form">
         <input type="text" id="in-hotel-name" placeholder="ホテル名（例：相鉄ホテルズ ザ・スプラジール ソウル明洞）">
         <input type="text" id="in-hotel-addr" placeholder="住所（韓国語または英語・日本語）">
+        <textarea id="in-hotel-memo" rows="2" placeholder="メモ（チェックイン/アウト時間・予約番号・URLなど）"></textarea>
         <div class="row" style="justify-content:flex-end;">
           <button type="button" class="cancel-btn" id="cancel-hotel-edit">閉じる</button>
           <button type="submit" class="primary-btn">保存</button>
@@ -688,7 +704,7 @@
     </section>
 
     <!-- 旅程表用：日程フィルター -->
-    <div id="day-filter-bar" class="sub-tabs">
+    <div id="day-filter-bar" class="sub-tabs last-filter">
       <button class="sub-btn active" data-day="ALL">all</button>
       <button class="sub-btn" data-day="1日目">day 1</button>
       <button class="sub-btn" data-day="2日目">day 2</button>
@@ -701,6 +717,14 @@
       <button class="sub-btn active" data-todostatus="ALL">すべて</button>
       <button class="sub-btn" data-todostatus="UNDONE">未完了</button>
       <button class="sub-btn" data-todostatus="DONE">完了</button>
+    </div>
+
+    <!-- todo用：人フィルター -->
+    <div id="todo-person-filter-bar" class="sub-tabs last-filter" style="display:none;">
+      <button class="sub-btn active" data-todoperson="ALL">全員</button>
+      <button class="sub-btn" data-todoperson="共通">共通</button>
+      <button class="sub-btn" data-todoperson="moeka">moeka</button>
+      <button class="sub-btn" data-todoperson="yu">yu</button>
     </div>
 
     <!-- 精算タブ用サマリー -->
@@ -753,7 +777,7 @@
         <div class="row" id="expense-fields" style="display:none;">
           <select id="in-payer">
             <option value="moeka">支払：moeka</option>
-            <option value="A">支払：A</option>
+            <option value="yu">支払：yu</option>
           </select>
           <select id="in-currency">
             <option value="KRW">KRW (ウォン)</option>
@@ -805,7 +829,7 @@
         <div class="row" id="edit-expense-row" style="display:none;">
           <select id="edit-payer">
             <option value="moeka">支払：moeka</option>
-            <option value="A">支払：A</option>
+            <option value="yu">支払：yu</option>
           </select>
           <select id="edit-currency">
             <option value="KRW">KRW (ウォン)</option>
@@ -898,10 +922,11 @@
     let unsubItems = null;
     let unsubHotel = null;
     let allItems = [];
-    let hotelData = { name: "", address: "" };
+    let hotelData = { name: "", address: "", memo: "" };
     let currentTab = "schedule";
     let currentDayFilter = "ALL";
     let currentTodoFilter = "ALL";
+    let currentTodoPersonFilter = "ALL";
     let editingId = null;
 
     const scheduleContainer = document.getElementById("schedule-container");
@@ -926,7 +951,7 @@
       }
 
       unsubHotel = onSnapshot(hotelDocRef, (snap) => {
-        hotelData = snap.exists() ? snap.data() : { name: "", address: "" };
+        hotelData = snap.exists() ? snap.data() : { name: "", address: "", memo: "" };
         renderHotel();
       }, (err) => {
         signOut(auth);
@@ -947,20 +972,50 @@
       });
     });
 
+    function appendTextWithLinks(container, text) {
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      text.split(urlRegex).forEach(part => {
+        if (part.match(urlRegex)) {
+          const a = document.createElement("a");
+          a.href = part;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = part;
+          container.appendChild(a);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
     function renderHotel() {
       const nameEl = document.getElementById("hotel-name-text");
       const addrEl = document.getElementById("hotel-addr-text");
+      const memoEl = document.getElementById("hotel-memo-text");
       const actionsEl = document.getElementById("hotel-map-actions");
-      if (hotelData.name || hotelData.address) {
+
+      if (hotelData.name || hotelData.address || hotelData.memo) {
         nameEl.textContent = hotelData.name || "ホテル名未設定";
         addrEl.textContent = hotelData.address || "";
-        actionsEl.style.display = "flex";
-        const q = encodeURIComponent(hotelData.address || hotelData.name);
-        document.getElementById("hotel-naver-link").href = `https://map.naver.com/p/search/${q}`;
-        document.getElementById("hotel-google-link").href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+        if (hotelData.memo) {
+          memoEl.innerHTML = "";
+          appendTextWithLinks(memoEl, hotelData.memo);
+          memoEl.style.display = "block";
+        } else {
+          memoEl.style.display = "none";
+        }
+        if (hotelData.name || hotelData.address) {
+          actionsEl.style.display = "flex";
+          const q = encodeURIComponent(hotelData.address || hotelData.name);
+          document.getElementById("hotel-naver-link").href = `https://map.naver.com/p/search/${q}`;
+          document.getElementById("hotel-google-link").href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+        } else {
+          actionsEl.style.display = "none";
+        }
       } else {
         nameEl.textContent = "未登録（右上の「edit」からホテル名と住所を登録）";
         addrEl.textContent = "";
+        memoEl.style.display = "none";
         actionsEl.style.display = "none";
       }
     }
@@ -969,6 +1024,7 @@
       const form = document.getElementById("hotel-form");
       document.getElementById("in-hotel-name").value = hotelData.name || "";
       document.getElementById("in-hotel-addr").value = hotelData.address || "";
+      document.getElementById("in-hotel-memo").value = hotelData.memo || "";
       form.classList.toggle("open");
     });
 
@@ -981,7 +1037,8 @@
       await setDoc(hotelDocRef, {
         isMeta: true,
         name: document.getElementById("in-hotel-name").value.trim(),
-        address: document.getElementById("in-hotel-addr").value.trim()
+        address: document.getElementById("in-hotel-addr").value.trim(),
+        memo: document.getElementById("in-hotel-memo").value.trim()
       });
       document.getElementById("hotel-form").classList.remove("open");
     });
@@ -1023,6 +1080,15 @@
       });
     });
 
+    document.querySelectorAll("#todo-person-filter-bar .sub-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#todo-person-filter-bar .sub-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTodoPersonFilter = btn.dataset.todoperson;
+        render();
+      });
+    });
+
     function updateFormUI() {
       const isSch = currentTab === "schedule";
       const isWish = currentTab === "wishlist";
@@ -1036,6 +1102,7 @@
       document.getElementById("wishlist-fields").style.display = isWish ? "flex" : "none";
       document.getElementById("todo-fields").style.display = isTodo ? "flex" : "none";
       document.getElementById("todo-filter-bar").style.display = isTodo ? "flex" : "none";
+      document.getElementById("todo-person-filter-bar").style.display = isTodo ? "flex" : "none";
       document.getElementById("expense-fields").style.display = isExp ? "flex" : "none";
       document.getElementById("settle-summary").style.display = isExp ? "block" : "none";
       scheduleContainer.style.display = isSch ? "flex" : "none";
@@ -1087,22 +1154,6 @@
       document.getElementById("in-amount").value = "";
     });
 
-    function appendTextWithLinks(container, text) {
-      const urlRegex = /(https?:\/\/[^\s]+)/g;
-      text.split(urlRegex).forEach(part => {
-        if (part.match(urlRegex)) {
-          const a = document.createElement("a");
-          a.href = part;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = part;
-          container.appendChild(a);
-        } else {
-          container.appendChild(document.createTextNode(part));
-        }
-      });
-    }
-
     function renderSettlement(expenses) {
       const box = document.getElementById("settle-result");
       box.innerHTML = "";
@@ -1112,8 +1163,8 @@
         if (list.length === 0) return;
         hasAny = true;
         const moekaPaid = list.filter(e => e.payer === "moeka").reduce((s, e) => s + Number(e.amount || 0), 0);
-        const aPaid = list.filter(e => e.payer === "A" || e.payer === "yu").reduce((s, e) => s + Number(e.amount || 0), 0);
-        const total = moekaPaid + aPaid;
+        const yuPaid = list.filter(e => e.payer === "yu" || e.payer === "A").reduce((s, e) => s + Number(e.amount || 0), 0);
+        const total = moekaPaid + yuPaid;
         const diff = Math.round(Math.abs(moekaPaid - total / 2));
         const unit = curr === "KRW" ? "₩" : "¥";
 
@@ -1124,15 +1175,15 @@
         rightText.className = "settle-amount";
 
         if (diff === 0) { leftText.textContent = `${curr}：精算完了（差額なし）`; rightText.textContent = `${unit}0`; }
-        else if (moekaPaid > aPaid) { leftText.textContent = `A → moeka へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
-        else { leftText.textContent = `moeka → A へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+        else if (moekaPaid > yuPaid) { leftText.textContent = `yu → moeka へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
+        else { leftText.textContent = `moeka → yu へ支払い`; rightText.textContent = `${unit}${diff.toLocaleString()}`; }
 
         line.append(leftText, rightText);
         box.appendChild(line);
 
         const sub = document.createElement("div");
         sub.className = "settle-sub";
-        sub.textContent = `${curr}合計 ${unit}${total.toLocaleString()}（moeka立替: ${unit}${moekaPaid.toLocaleString()} / A立替: ${unit}${aPaid.toLocaleString()}）`;
+        sub.textContent = `${curr}合計 ${unit}${total.toLocaleString()}（moeka立替: ${unit}${moekaPaid.toLocaleString()} / yu立替: ${unit}${yuPaid.toLocaleString()}）`;
         box.appendChild(sub);
       });
       if (!hasAny) {
@@ -1211,6 +1262,12 @@
       });
     }
 
+    function matchesTodoPerson(item, person) {
+      if (person === "ALL") return true;
+      const sub = (item.sub || "").trim();
+      return sub === person || sub.startsWith(person + "（") || sub.startsWith(person + "(");
+    }
+
     function renderStandardList() {
       listEl.innerHTML = "";
       let items = allItems.filter(item => item.type === currentTab);
@@ -1218,6 +1275,9 @@
       if (currentTab === "todo") {
         if (currentTodoFilter === "UNDONE") items = items.filter(item => !item.done);
         else if (currentTodoFilter === "DONE") items = items.filter(item => item.done);
+        if (currentTodoPersonFilter !== "ALL") {
+          items = items.filter(item => matchesTodoPerson(item, currentTodoPersonFilter));
+        }
       }
       if (items.length === 0) {
         const empty = document.createElement("div");
@@ -1241,7 +1301,7 @@
         const badges = document.createElement("div"); badges.className = "badge-group";
         if (currentTab === "expense") {
           const payerBadge = document.createElement("span"); payerBadge.className = "badge badge-gold";
-          const displayPayer = item.payer === "yu" ? "A" : (item.payer || "moeka");
+          const displayPayer = item.payer === "A" ? "yu" : (item.payer || "moeka");
           payerBadge.textContent = `支払: ${displayPayer}`;
           badges.appendChild(payerBadge);
           const priceEl = document.createElement("span"); priceEl.className = "price-tag";
@@ -1309,7 +1369,7 @@
       document.getElementById("edit-day").value = item.day || "1日目";
       document.getElementById("edit-start-time").value = item.startTime || item.time || "";
       document.getElementById("edit-end-time").value = item.endTime || "";
-      document.getElementById("edit-payer").value = item.payer === "yu" ? "A" : (item.payer || "moeka");
+      document.getElementById("edit-payer").value = item.payer === "A" ? "yu" : (item.payer || "moeka");
       document.getElementById("edit-currency").value = item.currency || "KRW";
       document.getElementById("edit-amount").value = item.amount || "";
       document.getElementById("edit-sub").value = item.sub || "";
